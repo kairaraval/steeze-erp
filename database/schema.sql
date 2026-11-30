@@ -4601,7 +4601,7 @@ CREATE INDEX vouchers_rfp_idx ON public.vouchers USING btree (rfp_id);
 
 
 -- ==========================================================================
--- Functions (47)
+-- Functions (48)
 -- ==========================================================================
 
 CREATE OR REPLACE FUNCTION public.admin_remove_member(target uuid)
@@ -5000,6 +5000,17 @@ AS $function$
       from public.pending_invites
       where lower(trim(email)) = lower(trim(p_email))
   );
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.is_finance_staff()
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  select exists (select 1 from public.profiles where id = auth.uid() and deleted_at is null
+                 and role in ('admin','agm','accounting','accounting_officer'))
 $function$
 ;
 
@@ -5403,8 +5414,34 @@ end $function$
 
 
 -- ==========================================================================
--- Views (2)
+-- Views (3)
 -- ==========================================================================
+
+create or replace view public.employees_directory as
+ SELECT id,
+    employee_number,
+    first_name,
+    middle_name,
+    last_name,
+    nickname,
+    photo_url,
+    "position",
+    department,
+    status,
+    is_active,
+    rank,
+    hire_date,
+    profile_id,
+    manager_id,
+    approver_1_id,
+    approver_2_id,
+    schedule_id,
+    created_at,
+    deleted_at
+   FROM employees
+  WHERE ( SELECT is_staff() AS is_staff);
+-- Runs as its owner (not security_invoker) so non-HR staff can read this
+-- names-only list; select is granted to authenticated only.
 
 create or replace view public.sales_order_collection_summary with (security_invoker=true) as
  SELECT so.id AS sales_order_id,
@@ -5685,7 +5722,7 @@ alter table public.work_schedules enable row level security;
 
 
 -- ==========================================================================
--- Row level security policies: public schema (442)
+-- Row level security policies: public schema (443)
 -- ==========================================================================
 
 create policy staff_only_lockout on public.admin_contacts
@@ -6051,19 +6088,19 @@ create policy staff_only_lockout on public.chat_reads
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
 
-create policy staff_only_lockout on public.check_booklets
+create policy check_booklets_finance_all on public.check_booklets
   as permissive
   for all
-  to public
-  using (( SELECT is_staff() AS is_staff))
-  with check (( SELECT is_staff() AS is_staff));
+  to authenticated
+  using (( SELECT is_finance_staff() AS is_finance_staff))
+  with check (( SELECT is_finance_staff() AS is_finance_staff));
 
-create policy staff_only_lockout on public.checks
+create policy checks_finance_all on public.checks
   as permissive
   for all
-  to public
-  using (( SELECT is_staff() AS is_staff))
-  with check (( SELECT is_staff() AS is_staff));
+  to authenticated
+  using (( SELECT is_finance_staff() AS is_finance_staff))
+  with check (( SELECT is_finance_staff() AS is_finance_staff));
 
 create policy cd_client_insert on public.client_designs
   as permissive
@@ -6525,12 +6562,18 @@ create policy staff_only_lockout on public.employee_notes
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
 
-create policy employees_all_authed on public.employees
+create policy employees_hr_finance_all on public.employees
   as permissive
   for all
-  to public
-  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
-  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
+  to authenticated
+  using (( SELECT is_payroll_staff() AS is_payroll_staff))
+  with check (( SELECT is_payroll_staff() AS is_payroll_staff));
+
+create policy employees_own_read on public.employees
+  as permissive
+  for select
+  to authenticated
+  using (((profile_id = ( SELECT auth.uid() AS uid)) OR (lower(COALESCE(work_email, ''::text)) = lower(COALESCE((( SELECT auth.jwt() AS jwt) ->> 'email'::text), '-'::text))) OR (lower(COALESCE(personal_email, ''::text)) = lower(COALESCE((( SELECT auth.jwt() AS jwt) ->> 'email'::text), '-'::text)))));
 
 create policy staff_only_lockout on public.employees
   as restrictive

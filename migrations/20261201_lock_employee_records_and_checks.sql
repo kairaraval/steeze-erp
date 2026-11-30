@@ -1,4 +1,5 @@
 -- Lock down employee records and checks.
+-- Applied to the live database on 1 Dec 2026 (Supabase SQL editor, after kaira approved).
 --
 -- Before: every staff account could read all employee records, including
 -- salary/rates, bank account numbers, SSS/PhilHealth/Pag-IBIG/TIN, birthday,
