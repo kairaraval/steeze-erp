@@ -6,6 +6,8 @@
 -- email is in pending_invites (staff) or pending_client_invites (client).
 --
 -- Existing accounts are untouched. Invited staff and clients sign up as before.
+--
+-- Applied to the live database on 30 Nov 2026 (run by kaira in the Supabase SQL editor).
 
 CREATE OR REPLACE FUNCTION public.handle_new_user()
  RETURNS trigger

@@ -4903,9 +4903,12 @@ begin
     return new;
   end if;
 
-  -- 2) Otherwise, staff signup (unchanged behavior).
+  -- 2) Staff signup: only with an invite. No invite -> refuse the account.
   select role into v_role from public.pending_invites where lower(email) = lower(new.email) limit 1;
-  if v_role is null then v_role := 'manager'; end if;
+  if v_role is null then
+    raise exception 'Steeze OS is invite-only: % has no invite.', new.email
+      using errcode = '42501';
+  end if;
   insert into public.profiles (id, email, name, role)
   values (new.id, new.email, coalesce(new.raw_user_meta_data->>'name', split_part(new.email,'@',1)), v_role)
   on conflict (id) do nothing;
