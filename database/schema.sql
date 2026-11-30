@@ -4337,7 +4337,7 @@ alter table only public.vouchers add constraint vouchers_supplier_id_fkey FOREIG
 
 
 -- ==========================================================================
--- Indexes (not counting those created by constraints above) (263)
+-- Indexes (not counting those created by constraints above) (258)
 -- ==========================================================================
 
 CREATE INDEX attendance_filings_emp_date ON public.attendance_filings USING btree (employee_id, filing_date);
@@ -4379,9 +4379,7 @@ CREATE INDEX dept_job_activity_archived_by_idx ON public.dept_job_activity USING
 CREATE INDEX dept_job_activity_comment_idx ON public.dept_job_activity USING btree (job_id) WHERE (type = 'comment'::text);
 CREATE INDEX dept_job_activity_created_idx ON public.dept_job_activity USING btree (created_at DESC);
 CREATE INDEX dept_job_activity_mentions_gin ON public.dept_job_activity USING gin (mentions);
-CREATE INDEX dept_job_activity_mentions_idx ON public.dept_job_activity USING gin (mentions);
 CREATE INDEX dept_job_activity_type_job_idx ON public.dept_job_activity USING btree (type, job_id, job_type);
-CREATE INDEX idx_dept_job_activity_comment_job ON public.dept_job_activity USING btree (job_id) WHERE (type = 'comment'::text);
 CREATE INDEX idx_design_resources_board ON public.design_resources USING btree (board_id);
 CREATE INDEX dr_items_dr_idx ON public.dr_items USING btree (dr_id, "position");
 CREATE UNIQUE INDEX dtr_days_emp_date ON public.dtr_days USING btree (employee_id, work_date);
@@ -4453,13 +4451,11 @@ CREATE INDEX knitting_jobs_active_created_idx ON public.knitting_jobs USING btre
 CREATE INDEX knitting_jobs_deleted_at_idx ON public.knitting_jobs USING btree (deleted_at);
 CREATE INDEX knitting_jobs_lead_idx ON public.knitting_jobs USING btree (lead_id);
 CREATE INDEX knitting_jobs_status_idx ON public.knitting_jobs USING btree (status);
-CREATE INDEX idx_lead_activity_comment_lead ON public.lead_activity USING btree (lead_id) WHERE (type = 'comment'::text);
 CREATE INDEX lead_activity_archived_by_idx ON public.lead_activity USING gin (archived_by);
 CREATE INDEX lead_activity_comment_idx ON public.lead_activity USING btree (lead_id) WHERE (type = 'comment'::text);
 CREATE INDEX lead_activity_created_idx ON public.lead_activity USING btree (created_at DESC);
 CREATE INDEX lead_activity_lead_idx ON public.lead_activity USING btree (lead_id);
 CREATE INDEX lead_activity_mentions_gin ON public.lead_activity USING gin (mentions);
-CREATE INDEX lead_activity_mentions_idx ON public.lead_activity USING gin (mentions);
 CREATE INDEX lead_activity_type_lead_idx ON public.lead_activity USING btree (type, lead_id);
 CREATE INDEX leads_active_created_idx ON public.leads USING btree (created_at DESC) WHERE (deleted_at IS NULL);
 CREATE INDEX leads_clickup_id_idx ON public.leads USING btree (clickup_id);
@@ -4536,7 +4532,6 @@ CREATE INDEX sales_order_activity_comment_idx ON public.sales_order_activity USI
 CREATE INDEX sales_order_activity_mentions_gin ON public.sales_order_activity USING gin (mentions);
 CREATE INDEX sales_order_activity_type_so_idx ON public.sales_order_activity USING btree (type, sales_order_id);
 CREATE INDEX soa_actor_idx ON public.sales_order_activity USING btree (actor_id);
-CREATE INDEX soa_mentions_idx ON public.sales_order_activity USING gin (mentions);
 CREATE INDEX soa_so_idx ON public.sales_order_activity USING btree (sales_order_id, created_at);
 CREATE INDEX so_payments_date_idx ON public.sales_order_payments USING btree (date);
 CREATE INDEX so_payments_so_idx ON public.sales_order_payments USING btree (sales_order_id);
@@ -4606,7 +4601,7 @@ CREATE INDEX vouchers_rfp_idx ON public.vouchers USING btree (rfp_id);
 
 
 -- ==========================================================================
--- Functions (44)
+-- Functions (47)
 -- ==========================================================================
 
 CREATE OR REPLACE FUNCTION public.admin_remove_member(target uuid)
@@ -5444,7 +5439,7 @@ create or replace view public.supplier_spend with (security_invoker=true) as
 
 
 -- ==========================================================================
--- Triggers (28)
+-- Triggers (29)
 -- ==========================================================================
 
 CREATE TRIGGER bank_accounts_updated_at BEFORE UPDATE ON public.bank_accounts FOR EACH ROW EXECUTE FUNCTION set_updated_at();
@@ -5690,7 +5685,7 @@ alter table public.work_schedules enable row level security;
 
 
 -- ==========================================================================
--- Row level security policies: public schema (476)
+-- Row level security policies: public schema (442)
 -- ==========================================================================
 
 create policy staff_only_lockout on public.admin_contacts
@@ -5725,7 +5720,7 @@ create policy asm_read on public.annual_sales_manual
   as permissive
   for select
   to public
-  using ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy asm_write on public.annual_sales_manual
   as permissive
@@ -5745,8 +5740,8 @@ create policy ap_vouchers_all on public.ap_vouchers
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.ap_vouchers
   as restrictive
@@ -5767,17 +5762,17 @@ create policy app_settings_write on public.app_settings
   to public
   using ((is_staff() AND (EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.deleted_at IS NULL) AND (p.role = 'admin'::text))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.deleted_at IS NULL) AND (p.role = 'admin'::text))))))
   with check ((is_staff() AND (EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.deleted_at IS NULL) AND (p.role = 'admin'::text))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.deleted_at IS NULL) AND (p.role = 'admin'::text))))));
 
 create policy assets_all on public.assets
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.assets
   as restrictive
@@ -5806,17 +5801,17 @@ create policy audit_reports_rw on public.audit_reports
   to public
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'accounting_officer'::text, 'agm'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'accounting_officer'::text, 'agm'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'accounting_officer'::text, 'agm'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'accounting_officer'::text, 'agm'::text]))))));
 
 create policy bank_accounts_all_authed on public.bank_accounts
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.bank_accounts
   as restrictive
@@ -5829,8 +5824,8 @@ create policy bank_transactions_all_authed on public.bank_transactions
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.bank_transactions
   as restrictive
@@ -5858,17 +5853,17 @@ create policy block_sizes_write on public.block_sizes
   to public
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'purchasing'::text, 'purchasing_admin'::text, 'purchasing_personnel'::text, 'production_supervisor'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'purchasing'::text, 'purchasing_admin'::text, 'purchasing_personnel'::text, 'production_supervisor'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'purchasing'::text, 'purchasing_admin'::text, 'purchasing_personnel'::text, 'production_supervisor'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'purchasing'::text, 'purchasing_admin'::text, 'purchasing_personnel'::text, 'production_supervisor'::text]))))));
 
 create policy br_all_authed on public.budget_requests
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy budget_requests_agm_read on public.budget_requests
   as permissive
@@ -5880,15 +5875,15 @@ create policy budget_requests_insert_authed on public.budget_requests
   as permissive
   for insert
   to public
-  with check ((auth.uid() IS NOT NULL));
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy budget_requests_select_owner_or_finance on public.budget_requests
   as permissive
   for select
   to public
-  using (((requested_by = auth.uid()) OR (EXISTS ( SELECT 1
+  using (((requested_by = ( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text])))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text])))))));
 
 create policy budget_requests_update_finance_only on public.budget_requests
   as permissive
@@ -5896,7 +5891,7 @@ create policy budget_requests_update_finance_only on public.budget_requests
   to public
   using (((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text]))))) OR ((requested_by = auth.uid()) AND (status = 'pending'::text))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text]))))) OR ((requested_by = ( SELECT auth.uid() AS uid)) AND (status = 'pending'::text))));
 
 create policy staff_only_lockout on public.budget_requests
   as restrictive
@@ -5909,8 +5904,8 @@ create policy calendar_events_all_authed on public.calendar_events
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.calendar_events
   as restrictive
@@ -5930,8 +5925,8 @@ create policy ca_all_authed on public.cash_advances
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.cash_advances
   as restrictive
@@ -5944,8 +5939,8 @@ create policy chart_accounts_all on public.chart_accounts
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.chart_accounts
   as restrictive
@@ -6100,7 +6095,7 @@ create policy co_client_insert on public.client_orders
   as permissive
   for insert
   to public
-  with check (((client_id = my_client_id()) AND (submitted_by = auth.uid())));
+  with check (((client_id = my_client_id()) AND (submitted_by = ( SELECT auth.uid() AS uid))));
 
 create policy co_client_read on public.client_orders
   as permissive
@@ -6126,7 +6121,7 @@ create policy client_users_self_read on public.client_users
   as permissive
   for select
   to public
-  using (((id = auth.uid()) OR is_staff()));
+  using (((id = ( SELECT auth.uid() AS uid)) OR is_staff()));
 
 create policy client_users_staff_write on public.client_users
   as permissive
@@ -6141,7 +6136,7 @@ create policy clients_delete_admin on public.clients
   to authenticated
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = 'admin'::text)))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = 'admin'::text)))));
 
 create policy clients_insert_sales on public.clients
   as permissive
@@ -6261,14 +6256,14 @@ create policy daily_checkins_write on public.daily_checkins
   as permissive
   for all
   to public
-  using ((submitted_by = auth.uid()))
-  with check ((submitted_by = auth.uid()));
+  using ((submitted_by = ( SELECT auth.uid() AS uid)))
+  with check ((submitted_by = ( SELECT auth.uid() AS uid)));
 
 create policy dr_read_authed on public.delivery_receipts
   as permissive
   for select
   to public
-  using ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy dr_write_team on public.delivery_receipts
   as permissive
@@ -6276,10 +6271,10 @@ create policy dr_write_team on public.delivery_receipts
   to public
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'assistant'::text, 'sales_representative'::text, 'manager'::text, 'production_supervisor'::text, 'accounting'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'assistant'::text, 'sales_representative'::text, 'manager'::text, 'production_supervisor'::text, 'accounting'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'assistant'::text, 'sales_representative'::text, 'manager'::text, 'production_supervisor'::text, 'accounting'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'assistant'::text, 'sales_representative'::text, 'manager'::text, 'production_supervisor'::text, 'accounting'::text]))))));
 
 create policy staff_only_lockout on public.delivery_receipts
   as restrictive
@@ -6306,13 +6301,13 @@ create policy dept_job_activity_delete on public.dept_job_activity
   as permissive
   for delete
   to authenticated
-  using ((actor_id = auth.uid()));
+  using ((actor_id = ( SELECT auth.uid() AS uid)));
 
 create policy dept_job_activity_insert on public.dept_job_activity
   as permissive
   for insert
   to authenticated
-  with check (((actor_id = auth.uid()) OR is_admin()));
+  with check (((actor_id = ( SELECT auth.uid() AS uid)) OR is_admin()));
 
 create policy dept_job_activity_select on public.dept_job_activity
   as permissive
@@ -6338,7 +6333,7 @@ create policy dr_boards_read on public.design_resource_boards
   as permissive
   for select
   to public
-  using ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy dr_boards_write on public.design_resource_boards
   as permissive
@@ -6346,10 +6341,10 @@ create policy dr_boards_write on public.design_resource_boards
   to authenticated
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'manager'::text, 'assistant'::text, 'sales_representative'::text, 'graphic'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'manager'::text, 'assistant'::text, 'sales_representative'::text, 'graphic'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'manager'::text, 'assistant'::text, 'sales_representative'::text, 'graphic'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'manager'::text, 'assistant'::text, 'sales_representative'::text, 'graphic'::text]))))));
 
 create policy staff_only_lockout on public.design_resource_boards
   as restrictive
@@ -6362,7 +6357,7 @@ create policy dr_res_read on public.design_resources
   as permissive
   for select
   to public
-  using ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy dr_res_write on public.design_resources
   as permissive
@@ -6370,10 +6365,10 @@ create policy dr_res_write on public.design_resources
   to authenticated
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'manager'::text, 'assistant'::text, 'sales_representative'::text, 'graphic'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'manager'::text, 'assistant'::text, 'sales_representative'::text, 'graphic'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'manager'::text, 'assistant'::text, 'sales_representative'::text, 'graphic'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'manager'::text, 'assistant'::text, 'sales_representative'::text, 'graphic'::text]))))));
 
 create policy staff_only_lockout on public.design_resources
   as restrictive
@@ -6405,7 +6400,7 @@ create policy dr_items_read_authed on public.dr_items
   as permissive
   for select
   to public
-  using ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy dr_items_write_team on public.dr_items
   as permissive
@@ -6413,10 +6408,10 @@ create policy dr_items_write_team on public.dr_items
   to public
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'assistant'::text, 'sales_representative'::text, 'manager'::text, 'production_supervisor'::text, 'accounting'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'assistant'::text, 'sales_representative'::text, 'manager'::text, 'production_supervisor'::text, 'accounting'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'assistant'::text, 'sales_representative'::text, 'manager'::text, 'production_supervisor'::text, 'accounting'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'assistant'::text, 'sales_representative'::text, 'manager'::text, 'production_supervisor'::text, 'accounting'::text]))))));
 
 create policy staff_only_lockout on public.dr_items
   as restrictive
@@ -6436,8 +6431,8 @@ create policy embroidery_jobs_all_authed on public.embroidery_jobs
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.embroidery_jobs
   as restrictive
@@ -6450,8 +6445,8 @@ create policy employee_documents_all_authed on public.employee_documents
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.employee_documents
   as restrictive
@@ -6464,8 +6459,8 @@ create policy emp_loan_inst_all_authed on public.employee_loan_installments
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.employee_loan_installments
   as restrictive
@@ -6478,8 +6473,8 @@ create policy emp_loan_pay_all_authed on public.employee_loan_payments
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.employee_loan_payments
   as restrictive
@@ -6492,8 +6487,8 @@ create policy emp_loans_all_authed on public.employee_loans
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.employee_loans
   as restrictive
@@ -6506,8 +6501,8 @@ create policy employee_memos_all_authed on public.employee_memos
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.employee_memos
   as restrictive
@@ -6520,8 +6515,8 @@ create policy employee_notes_all_authed on public.employee_notes
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.employee_notes
   as restrictive
@@ -6534,8 +6529,8 @@ create policy employees_all_authed on public.employees
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.employees
   as restrictive
@@ -6622,8 +6617,8 @@ create policy expenses_all_authed on public.expenses
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.expenses
   as restrictive
@@ -6707,8 +6702,8 @@ create policy hr_appl_all_authed on public.hr_applicants
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.hr_applicants
   as restrictive
@@ -6730,10 +6725,10 @@ create policy hr_cases_rw on public.hr_cases
   to public
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'hr'::text, 'hr_admin'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'hr'::text, 'hr_admin'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'hr'::text, 'hr_admin'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'hr'::text, 'hr_admin'::text]))))));
 
 create policy staff_only_lockout on public.hr_cases
   as restrictive
@@ -6746,8 +6741,8 @@ create policy hr_chk_tpl_all_authed on public.hr_checklist_templates
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.hr_checklist_templates
   as restrictive
@@ -6760,8 +6755,8 @@ create policy hr_chk_all_authed on public.hr_checklists
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.hr_checklists
   as restrictive
@@ -6783,10 +6778,10 @@ create policy hr_engagements_rw on public.hr_engagements
   to public
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'hr'::text, 'hr_admin'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'hr'::text, 'hr_admin'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'hr'::text, 'hr_admin'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'hr'::text, 'hr_admin'::text]))))));
 
 create policy staff_only_lockout on public.hr_engagements
   as restrictive
@@ -6813,8 +6808,8 @@ create policy hr_jobs_all_authed on public.hr_job_postings
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.hr_job_postings
   as restrictive
@@ -6842,10 +6837,10 @@ create policy hr_leaves_write on public.hr_leaves
   to public
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'hr'::text, 'hr_admin'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'hr'::text, 'hr_admin'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'hr'::text, 'hr_admin'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'hr'::text, 'hr_admin'::text]))))));
 
 create policy staff_only_lockout on public.hr_leaves
   as restrictive
@@ -6873,10 +6868,10 @@ create policy hr_memos_write on public.hr_memos
   to public
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'hr'::text, 'hr_admin'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'hr'::text, 'hr_admin'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'hr'::text, 'hr_admin'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'hr'::text, 'hr_admin'::text]))))));
 
 create policy staff_only_lockout on public.hr_memos
   as restrictive
@@ -6889,8 +6884,8 @@ create policy hr_movements_all on public.hr_movements
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.hr_movements
   as restrictive
@@ -6917,10 +6912,10 @@ create policy hr_criteria_write on public.hr_review_criteria
   to public
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'hr'::text, 'hr_admin'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'hr'::text, 'hr_admin'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'hr'::text, 'hr_admin'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'hr'::text, 'hr_admin'::text]))))));
 
 create policy hr_review_criteria_agm_all on public.hr_review_criteria
   as permissive
@@ -6940,8 +6935,8 @@ create policy hr_cycles_all_authed on public.hr_review_cycles
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.hr_review_cycles
   as restrictive
@@ -6954,8 +6949,8 @@ create policy hr_reviews_all_authed on public.hr_reviews
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.hr_reviews
   as restrictive
@@ -6968,8 +6963,8 @@ create policy hr_train_all_authed on public.hr_trainings
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.hr_trainings
   as restrictive
@@ -7070,8 +7065,8 @@ create policy journal_entries_all on public.journal_entries
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.journal_entries
   as restrictive
@@ -7084,8 +7079,8 @@ create policy knitting_jobs_all_authed on public.knitting_jobs
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.knitting_jobs
   as restrictive
@@ -7106,22 +7101,22 @@ create policy kpi_targets_write on public.kpi_targets
   to public
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = 'admin'::text)))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = 'admin'::text)))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = 'admin'::text)))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = 'admin'::text)))));
 
 create policy lead_activity_delete on public.lead_activity
   as permissive
   for delete
   to authenticated
-  using ((actor_id = auth.uid()));
+  using ((actor_id = ( SELECT auth.uid() AS uid)));
 
 create policy lead_activity_insert on public.lead_activity
   as permissive
   for insert
   to authenticated
-  with check (((actor_id = auth.uid()) OR is_admin()));
+  with check (((actor_id = ( SELECT auth.uid() AS uid)) OR is_admin()));
 
 create policy lead_activity_select on public.lead_activity
   as permissive
@@ -7147,13 +7142,13 @@ create policy leads_delete on public.leads
   as permissive
   for delete
   to authenticated
-  using (((manager_id = auth.uid()) OR is_admin()));
+  using (((manager_id = ( SELECT auth.uid() AS uid)) OR is_admin()));
 
 create policy leads_insert on public.leads
   as permissive
   for insert
   to authenticated
-  with check (((manager_id = auth.uid()) OR is_admin() OR is_assistant()));
+  with check (((manager_id = ( SELECT auth.uid() AS uid)) OR is_admin() OR is_assistant()));
 
 create policy leads_select on public.leads
   as permissive
@@ -7165,8 +7160,8 @@ create policy leads_update on public.leads
   as permissive
   for update
   to authenticated
-  using ((is_admin() OR (manager_id = auth.uid()) OR is_assistant() OR is_accounting()))
-  with check ((is_admin() OR (manager_id = auth.uid()) OR is_assistant() OR is_accounting()));
+  using ((is_admin() OR (manager_id = ( SELECT auth.uid() AS uid)) OR is_assistant() OR is_accounting()))
+  with check ((is_admin() OR (manager_id = ( SELECT auth.uid() AS uid)) OR is_assistant() OR is_accounting()));
 
 create policy staff_only_lockout on public.leads
   as restrictive
@@ -7215,8 +7210,8 @@ create policy logistics_day_assignments_all_authed on public.logistics_day_assig
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.logistics_day_assignments
   as restrictive
@@ -7229,8 +7224,8 @@ create policy logistics_deliveries_all_authed on public.logistics_deliveries
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.logistics_deliveries
   as restrictive
@@ -7243,8 +7238,8 @@ create policy logistics_drivers_all_authed on public.logistics_drivers
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.logistics_drivers
   as restrictive
@@ -7257,7 +7252,7 @@ create policy mkt_campaigns_read on public.marketing_campaigns
   as permissive
   for select
   to public
-  using ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy mkt_campaigns_write on public.marketing_campaigns
   as permissive
@@ -7277,7 +7272,7 @@ create policy mkt_content_read on public.marketing_content
   as permissive
   for select
   to public
-  using ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy mkt_content_write on public.marketing_content
   as permissive
@@ -7297,8 +7292,8 @@ create policy mca_all on public.marketing_content_activity
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.marketing_content_activity
   as restrictive
@@ -7311,7 +7306,7 @@ create policy mkt_metrics_read on public.marketing_metrics
   as permissive
   for select
   to public
-  using ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy mkt_metrics_write on public.marketing_metrics
   as permissive
@@ -7331,8 +7326,8 @@ create policy marketing_resources_all on public.marketing_resources
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.marketing_resources
   as restrictive
@@ -7353,10 +7348,10 @@ create policy materials_library_write on public.materials_library
   to public
   using ((is_staff() AND (EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.deleted_at IS NULL) AND (p.role = ANY (ARRAY['admin'::text, 'purchasing'::text, 'purchasing_admin'::text, 'purchasing_personnel'::text])))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.deleted_at IS NULL) AND (p.role = ANY (ARRAY['admin'::text, 'purchasing'::text, 'purchasing_admin'::text, 'purchasing_personnel'::text])))))))
   with check ((is_staff() AND (EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.deleted_at IS NULL) AND (p.role = ANY (ARRAY['admin'::text, 'purchasing'::text, 'purchasing_admin'::text, 'purchasing_personnel'::text])))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.deleted_at IS NULL) AND (p.role = ANY (ARRAY['admin'::text, 'purchasing'::text, 'purchasing_admin'::text, 'purchasing_personnel'::text])))))));
 
 create policy staff_only_lockout on public.month_end_close
   as permissive
@@ -7410,8 +7405,8 @@ create policy packing_jobs_all_authed on public.packing_jobs
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.packing_jobs
   as restrictive
@@ -7424,8 +7419,8 @@ create policy packing_repl_all_authed on public.packing_replacements
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.packing_replacements
   as restrictive
@@ -7561,7 +7556,7 @@ create policy pc_read on public.payment_channels
   as permissive
   for select
   to public
-  using ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy pc_staff_write on public.payment_channels
   as permissive
@@ -7628,7 +7623,7 @@ create policy payroll_payouts_read on public.payroll_payouts
   as permissive
   for select
   to public
-  using ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy payroll_payouts_write on public.payroll_payouts
   as permissive
@@ -7636,10 +7631,10 @@ create policy payroll_payouts_write on public.payroll_payouts
   to authenticated
   using ((EXISTS ( SELECT 1
    FROM profiles
-  WHERE ((profiles.id = auth.uid()) AND (profiles.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'accounting_officer'::text]))))))
+  WHERE ((profiles.id = ( SELECT auth.uid() AS uid)) AND (profiles.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'accounting_officer'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles
-  WHERE ((profiles.id = auth.uid()) AND (profiles.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'accounting_officer'::text]))))));
+  WHERE ((profiles.id = ( SELECT auth.uid() AS uid)) AND (profiles.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'accounting_officer'::text]))))));
 
 create policy staff_only_lockout on public.payroll_payouts
   as restrictive
@@ -7747,8 +7742,8 @@ create policy personal_notes_own on public.personal_notes
   as permissive
   for all
   to public
-  using ((user_id = auth.uid()))
-  with check ((user_id = auth.uid()));
+  using ((user_id = ( SELECT auth.uid() AS uid)))
+  with check ((user_id = ( SELECT auth.uid() AS uid)));
 
 create policy staff_only_lockout on public.personal_notes
   as restrictive
@@ -7761,8 +7756,8 @@ create policy personal_tasks_own on public.personal_tasks
   as permissive
   for all
   to public
-  using ((user_id = auth.uid()))
-  with check ((user_id = auth.uid()));
+  using ((user_id = ( SELECT auth.uid() AS uid)))
+  with check ((user_id = ( SELECT auth.uid() AS uid)));
 
 create policy staff_only_lockout on public.personal_tasks
   as restrictive
@@ -7796,8 +7791,8 @@ create policy pr_activity_all_authed on public.pr_activity
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.pr_activity
   as restrictive
@@ -7810,8 +7805,8 @@ create policy pricing_items_all on public.pricing_items
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.pricing_items
   as restrictive
@@ -7838,8 +7833,8 @@ create policy pol_all_authed on public.process_output_logs
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.process_output_logs
   as restrictive
@@ -7880,8 +7875,8 @@ create policy production_plan_entries_all on public.production_plan_entries
   as permissive
   for all
   to authenticated
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.production_plan_entries
   as restrictive
@@ -7896,10 +7891,10 @@ create policy production_reports_rw on public.production_reports
   to authenticated
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'agm'::text, 'production'::text, 'production_supervisor'::text, 'production_assistant'::text, 'sewing_lead'::text, 'cutting_dept'::text, 'pattern_maker'::text, 'manager'::text, 'assistant'::text, 'sales_representative'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'agm'::text, 'production'::text, 'production_supervisor'::text, 'production_assistant'::text, 'sewing_lead'::text, 'cutting_dept'::text, 'pattern_maker'::text, 'manager'::text, 'assistant'::text, 'sales_representative'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'agm'::text, 'production'::text, 'production_supervisor'::text, 'production_assistant'::text, 'sewing_lead'::text, 'cutting_dept'::text, 'pattern_maker'::text, 'manager'::text, 'assistant'::text, 'sales_representative'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'agm'::text, 'production'::text, 'production_supervisor'::text, 'production_assistant'::text, 'sewing_lead'::text, 'cutting_dept'::text, 'pattern_maker'::text, 'manager'::text, 'assistant'::text, 'sales_representative'::text]))))));
 
 create policy profiles_select on public.profiles
   as permissive
@@ -7911,8 +7906,8 @@ create policy profiles_update on public.profiles
   as permissive
   for update
   to authenticated
-  using (((id = auth.uid()) OR is_admin()))
-  with check (((id = auth.uid()) OR is_admin()));
+  using (((id = ( SELECT auth.uid() AS uid)) OR is_admin()))
+  with check (((id = ( SELECT auth.uid() AS uid)) OR is_admin()));
 
 create policy staff_only_lockout on public.profiles
   as restrictive
@@ -7955,17 +7950,17 @@ create policy purchasing_reports_rw on public.purchasing_reports
   to public
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'agm'::text, 'purchasing'::text, 'purchasing_admin'::text, 'purchasing_personnel'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'agm'::text, 'purchasing'::text, 'purchasing_admin'::text, 'purchasing_personnel'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'agm'::text, 'purchasing'::text, 'purchasing_admin'::text, 'purchasing_personnel'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'agm'::text, 'purchasing'::text, 'purchasing_admin'::text, 'purchasing_personnel'::text]))))));
 
 create policy pur_res_all_authed on public.purchasing_resources
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.purchasing_resources
   as restrictive
@@ -7978,8 +7973,8 @@ create policy qc_batches_all_authed on public.qc_batches
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.qc_batches
   as restrictive
@@ -8020,8 +8015,8 @@ create policy rfps_all_authed on public.rfps
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.rfps
   as restrictive
@@ -8034,7 +8029,7 @@ create policy sc_read_authed on public.sales_commissions
   as permissive
   for select
   to public
-  using ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy sc_write_admin_acct on public.sales_commissions
   as permissive
@@ -8042,10 +8037,10 @@ create policy sc_write_admin_acct on public.sales_commissions
   to public
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text]))))));
 
 create policy staff_only_lockout on public.sales_commissions
   as restrictive
@@ -8066,23 +8061,23 @@ create policy smm_write on public.sales_manager_monthly
   to authenticated
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'agm'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'agm'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'agm'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'agm'::text]))))));
 
 create policy soa_read_authed on public.sales_order_activity
   as permissive
   for select
   to public
-  using ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy soa_write_authed on public.sales_order_activity
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.sales_order_activity
   as restrictive
@@ -8095,8 +8090,8 @@ create policy so_payments_all_authed on public.sales_order_payments
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.sales_order_payments
   as restrictive
@@ -8109,8 +8104,8 @@ create policy sales_orders_all_authed on public.sales_orders
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.sales_orders
   as restrictive
@@ -8125,10 +8120,10 @@ create policy sales_reports_rw on public.sales_reports
   to public
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'agm'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'agm'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'agm'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'agm'::text]))))));
 
 create policy sales_resources_delete on public.sales_resources
   as permissive
@@ -8154,7 +8149,7 @@ create policy sales_resources_read on public.sales_resources
   as permissive
   for select
   to public
-  using ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy sales_resources_update on public.sales_resources
   as permissive
@@ -8182,7 +8177,7 @@ create policy sales_targets_read on public.sales_targets
   as permissive
   for select
   to public
-  using ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy sales_targets_write on public.sales_targets
   as permissive
@@ -8249,8 +8244,8 @@ create policy sewing_jobs_all_authed on public.sewing_jobs
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.sewing_jobs
   as restrictive
@@ -8263,8 +8258,8 @@ create policy sewing_repl_all_authed on public.sewing_replacements
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.sewing_replacements
   as restrictive
@@ -8291,8 +8286,8 @@ create policy sorting_batches_all_authed on public.sorting_batches
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.sorting_batches
   as restrictive
@@ -8305,8 +8300,8 @@ create policy sourcing_checklist_all on public.sourcing_checklist
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.sourcing_checklist
   as restrictive
@@ -8319,8 +8314,8 @@ create policy sourcing_itinerary_all on public.sourcing_itinerary
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.sourcing_itinerary
   as restrictive
@@ -8333,8 +8328,8 @@ create policy sourcing_leads_all on public.sourcing_leads
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.sourcing_leads
   as restrictive
@@ -8403,8 +8398,8 @@ create policy subcon_edit_log_all on public.subcon_edit_log
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy subcon_legacy_paid_staff_lockout on public.subcon_legacy_paid
   as permissive
@@ -8431,7 +8426,7 @@ create policy subcon_read_authed_subcon_payroll_items on public.subcon_payroll_i
   as permissive
   for select
   to public
-  using ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy subcon_write_team_subcon_payroll_items on public.subcon_payroll_items
   as permissive
@@ -8439,10 +8434,10 @@ create policy subcon_write_team_subcon_payroll_items on public.subcon_payroll_it
   to public
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))));
 
 create policy staff_only_lockout on public.subcon_payroll_queue
   as permissive
@@ -8462,7 +8457,7 @@ create policy subcon_read_authed_subcon_payrolls on public.subcon_payrolls
   as permissive
   for select
   to public
-  using ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy subcon_write_team_subcon_payrolls on public.subcon_payrolls
   as permissive
@@ -8470,10 +8465,10 @@ create policy subcon_write_team_subcon_payrolls on public.subcon_payrolls
   to public
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))));
 
 create policy staff_only_lockout on public.subcon_projects
   as restrictive
@@ -8486,7 +8481,7 @@ create policy subcon_proj_read_authed on public.subcon_projects
   as permissive
   for select
   to public
-  using ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy subcon_proj_write_team on public.subcon_projects
   as permissive
@@ -8494,10 +8489,10 @@ create policy subcon_proj_write_team on public.subcon_projects
   to public
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))));
 
 create policy staff_only_lockout on public.subcon_returns
   as restrictive
@@ -8510,7 +8505,7 @@ create policy subcon_read_authed_subcon_returns on public.subcon_returns
   as permissive
   for select
   to public
-  using ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy subcon_write_team_subcon_returns on public.subcon_returns
   as permissive
@@ -8518,10 +8513,10 @@ create policy subcon_write_team_subcon_returns on public.subcon_returns
   to public
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))));
 
 create policy staff_only_lockout on public.subcon_sends
   as restrictive
@@ -8534,7 +8529,7 @@ create policy subcon_read_authed_subcon_sends on public.subcon_sends
   as permissive
   for select
   to public
-  using ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy subcon_write_team_subcon_sends on public.subcon_sends
   as permissive
@@ -8542,10 +8537,10 @@ create policy subcon_write_team_subcon_sends on public.subcon_sends
   to public
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))));
 
 create policy staff_only_lockout on public.subcon_tasks
   as permissive
@@ -8565,7 +8560,7 @@ create policy subcon_read_authed_subcons on public.subcons
   as permissive
   for select
   to public
-  using ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy subcon_write_team_subcons on public.subcons
   as permissive
@@ -8573,10 +8568,10 @@ create policy subcon_write_team_subcons on public.subcons
   to public
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))));
 
 create policy subli_cut_assignments_staff_lockout on public.subli_cut_assignments
   as permissive
@@ -8678,8 +8673,8 @@ create policy training_lessons_all on public.training_lessons
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.training_modules
   as restrictive
@@ -8692,8 +8687,8 @@ create policy training_modules_all on public.training_modules
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.training_participants
   as restrictive
@@ -8706,8 +8701,8 @@ create policy training_participants_all on public.training_participants
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.training_progress
   as restrictive
@@ -8720,8 +8715,8 @@ create policy training_progress_all on public.training_progress
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy staff_only_lockout on public.transmittal_items
   as restrictive
@@ -8734,7 +8729,7 @@ create policy trn_items_read_authed on public.transmittal_items
   as permissive
   for select
   to public
-  using ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy trn_items_write_team on public.transmittal_items
   as permissive
@@ -8742,10 +8737,10 @@ create policy trn_items_write_team on public.transmittal_items
   to public
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'manager'::text, 'assistant'::text, 'sales_assistant'::text, 'sales_representative'::text, 'production_supervisor'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'manager'::text, 'assistant'::text, 'sales_assistant'::text, 'sales_representative'::text, 'production_supervisor'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'manager'::text, 'assistant'::text, 'sales_assistant'::text, 'sales_representative'::text, 'production_supervisor'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'manager'::text, 'assistant'::text, 'sales_assistant'::text, 'sales_representative'::text, 'production_supervisor'::text]))))));
 
 create policy staff_only_lockout on public.transmittals
   as restrictive
@@ -8758,7 +8753,7 @@ create policy trn_read_authed on public.transmittals
   as permissive
   for select
   to public
-  using ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy trn_write_team on public.transmittals
   as permissive
@@ -8766,10 +8761,10 @@ create policy trn_write_team on public.transmittals
   to public
   using ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'manager'::text, 'assistant'::text, 'sales_assistant'::text, 'sales_representative'::text, 'production_supervisor'::text]))))))
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'manager'::text, 'assistant'::text, 'sales_assistant'::text, 'sales_representative'::text, 'production_supervisor'::text]))))))
   with check ((EXISTS ( SELECT 1
    FROM profiles p
-  WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'manager'::text, 'assistant'::text, 'sales_assistant'::text, 'sales_representative'::text, 'production_supervisor'::text]))))));
+  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'manager'::text, 'assistant'::text, 'sales_assistant'::text, 'sales_representative'::text, 'production_supervisor'::text]))))));
 
 create policy staff_only_lockout on public.trip_ticket_gas
   as restrictive
@@ -8838,8 +8833,8 @@ create policy vouchers_all_authed on public.vouchers
   as permissive
   for all
   to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  using ((( SELECT auth.uid() AS uid) IS NOT NULL))
+  with check ((( SELECT auth.uid() AS uid) IS NOT NULL));
 
 create policy work_schedules_staff_lockout on public.work_schedules
   as permissive
