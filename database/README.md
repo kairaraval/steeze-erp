@@ -16,7 +16,7 @@ future changes can be compared against a known starting point.
 | `migration_history.txt` | The list of 309 changes that have already been applied to the live database, oldest first, by version and name. |
 
 Snapshot totals: 205 tables, 2 views, 47 functions, 29 triggers, 515 constraints,
-492 indexes, 442 table access rules (RLS policies), 3 storage buckets with
+487 indexes, 442 table access rules (RLS policies), 3 storage buckets with
 12 storage access rules, 10 tables on live updates (realtime).
 
 ## What's not here
