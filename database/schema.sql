@@ -5216,6 +5216,33 @@ AS $function$
 begin new.updated_at := now(); new.updated_by := auth.uid(); return new; end $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.sales_orders_assign_number()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare
+  v_month text;
+  v_next  int;
+begin
+  -- Month comes from the number the app proposed, else the SO date, else today (Manila).
+  v_month := substring(new.number from '^SO-(\d{4}-\d{2})-');
+  if v_month is null then
+    v_month := to_char(coalesce(new.date, (now() at time zone 'Asia/Manila')::date), 'YYYY-MM');
+  end if;
+  -- One numbering at a time (released automatically when the save finishes).
+  perform pg_advisory_xact_lock(hashtext('sales_orders_number'));
+  select coalesce(max((regexp_match(number, '-(\d+)$'))[1]::int), 0) + 1
+    into v_next
+    from public.sales_orders
+   where number like 'SO-' || v_month || '-%';
+  new.number := 'SO-' || v_month || '-' || lpad(v_next::text, 3, '0');
+  return new;
+end;
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.sc_on_so_insert()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -5438,6 +5465,7 @@ CREATE TRIGGER trg_notify_admin_on_won AFTER UPDATE ON public.leads FOR EACH ROW
 CREATE TRIGGER pattern_grade_tables_touch BEFORE UPDATE ON public.pattern_grade_tables FOR EACH ROW EXECUTE FUNCTION pattern_touch_updated();
 CREATE TRIGGER pattern_pieces_touch BEFORE UPDATE ON public.pattern_pieces FOR EACH ROW EXECUTE FUNCTION pattern_touch_updated();
 CREATE TRIGGER trg_prodjob_delivered AFTER UPDATE ON public.production_jobs FOR EACH ROW EXECUTE FUNCTION on_prodjob_delivered();
+CREATE TRIGGER trg_sales_orders_assign_number BEFORE INSERT ON public.sales_orders FOR EACH ROW EXECUTE FUNCTION sales_orders_assign_number();
 CREATE TRIGGER sales_orders_updated_at BEFORE UPDATE ON public.sales_orders FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER trg_sc_on_so_insert AFTER INSERT ON public.sales_orders FOR EACH ROW EXECUTE FUNCTION sc_on_so_insert();
 CREATE TRIGGER trg_sc_on_so_update AFTER UPDATE ON public.sales_orders FOR EACH ROW EXECUTE FUNCTION sc_on_so_update();

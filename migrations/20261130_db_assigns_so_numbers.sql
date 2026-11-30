@@ -1,4 +1,5 @@
 -- The database assigns Sales Order numbers.
+-- Applied to the live database on 30 Nov 2026 (Supabase SQL editor).
 --
 -- Before: the browser picked the next number (highest SO-YYYY-MM-NNN + 1).
 -- If two deals closed at nearly the same moment, both picked the same number;
