@@ -15,7 +15,7 @@ future changes can be compared against a known starting point.
 | `schema.sql` | The full structure: every table and column, keys and links between tables, indexes, database functions, views, triggers, row level security (who can see and edit what), storage buckets and their access rules, and which tables send live updates. |
 | `migration_history.txt` | The list of 309 changes that have already been applied to the live database, oldest first, by version and name. |
 
-Snapshot totals: 205 tables, 2 views, 46 functions, 28 triggers, 515 constraints,
+Snapshot totals: 205 tables, 2 views, 47 functions, 29 triggers, 515 constraints,
 492 indexes, 442 table access rules (RLS policies), 3 storage buckets with
 12 storage access rules, 10 tables on live updates (realtime).
 
