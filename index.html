@@ -27,9 +27,9 @@
        ──────────────────────────────────────────────────────────────── -->
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="preload" as="script" href="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin />
-  <link rel="preload" as="script" href="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin />
-  <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" />
+  <link rel="preload" as="script" href="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin />
+  <link rel="preload" as="script" href="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin />
+  <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" />
 
   <!-- Tailwind is precompiled to /styles.css by the Tailwind CLI at build time
        (see package.json + tailwind.config.js). This replaces the ~400KB
@@ -45,10 +45,15 @@
   <link rel="stylesheet" href="/styles.css" />
   <!-- defer = download in parallel but don't block the page from rendering the
        splash; they still execute in order BEFORE the deferred /app.js, so React
-       / ReactDOM / Supabase / confetti globals are ready when the app runs. -->
-  <script defer crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script defer crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+       / ReactDOM / Supabase / confetti globals are ready when the app runs.
+       VERSIONS ARE PINNED (React 18.3.1, supabase-js 2.119.2) so an upstream
+       release can't change the live app without a deploy. To upgrade, change
+       the preload, the script tag AND the fallback below together, in a PR.
+       supabase-js ships dist/umd/supabase.js (already minified); there is no
+       supabase.min.js file in the package. -->
+  <script defer crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+  <script defer crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
   <!-- Confetti for "Closed Won" celebrations. ~10KB, zero deps. Exposes
        window.confetti(opts). https://github.com/catdad/canvas-confetti -->
   <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -227,9 +232,9 @@
   <script>
   (function(){
     var FALLBACKS = [
-      ['React',    'https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js'],
-      ['ReactDOM', 'https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js'],
-      ['supabase', 'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js']
+      ['React',    'https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js'],
+      ['ReactDOM', 'https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js'],
+      ['supabase', 'https://unpkg.com/@supabase/supabase-js@2.119.2/dist/umd/supabase.js']
     ];
     function have(){ return window.React && window.ReactDOM && window.supabase; }
     function load(src){ return new Promise(function(res,rej){ var s=document.createElement('script'); s.src=src; s.crossOrigin='anonymous'; s.onload=res; s.onerror=function(){ rej(new Error('load '+src)); }; document.head.appendChild(s); }); }
