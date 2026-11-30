@@ -5028,6 +5028,17 @@ AS $function$
 $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.is_payroll_staff()
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  select exists (select 1 from public.profiles where id = auth.uid() and deleted_at is null
+                 and role in ('admin','agm','accounting','accounting_officer','hr','hr_admin'))
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.is_sales_user()
  RETURNS boolean
  LANGUAGE sql
@@ -5112,6 +5123,16 @@ AS $function$
   select c.company from public.clients c
   where c.id = public.my_client_id()
   limit 1
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.my_employee_ids()
+ RETURNS SETOF uuid
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  select id from public.employees where profile_id = auth.uid()
 $function$
 ;
 
@@ -5644,26 +5665,12 @@ alter table public.work_schedules enable row level security;
 -- Row level security policies: public schema (476)
 -- ==========================================================================
 
-create policy admin_contacts_all_authed on public.admin_contacts
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
-
 create policy staff_only_lockout on public.admin_contacts
   as permissive
   for all
   to public
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
-
-create policy admin_maintenance_log_all_authed on public.admin_maintenance_log
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
 
 create policy staff_only_lockout on public.admin_maintenance_log
   as permissive
@@ -5672,26 +5679,12 @@ create policy staff_only_lockout on public.admin_maintenance_log
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
 
-create policy admin_permits_all_authed on public.admin_permits
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
-
 create policy staff_only_lockout on public.admin_permits
   as permissive
   for all
   to public
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
-
-create policy admin_requests_all_authed on public.admin_requests
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
 
 create policy staff_only_lockout on public.admin_requests
   as permissive
@@ -5765,26 +5758,12 @@ create policy staff_only_lockout on public.assets
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
 
-create policy attendance_filings_all_authed on public.attendance_filings
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
-
 create policy attendance_filings_staff_lockout on public.attendance_filings
   as permissive
   for all
   to public
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
-
-create policy attendance_punches_all_authed on public.attendance_punches
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
 
 create policy attendance_punches_staff_lockout on public.attendance_punches
   as permissive
@@ -5831,13 +5810,6 @@ create policy staff_only_lockout on public.bank_transactions
   to public
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
-
-create policy biometric_devices_all_authed on public.biometric_devices
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
 
 create policy biometric_devices_staff_lockout on public.biometric_devices
   as permissive
@@ -5918,13 +5890,6 @@ create policy staff_only_lockout on public.calendar_events
   to public
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
-
-create policy cash_advance_activity_all_authed on public.cash_advance_activity
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
 
 create policy staff_only_lockout on public.cash_advance_activity
   as permissive
@@ -6063,26 +6028,12 @@ create policy staff_only_lockout on public.chat_reads
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
 
-create policy check_booklets_all_authed on public.check_booklets
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
-
 create policy staff_only_lockout on public.check_booklets
   as permissive
   for all
   to public
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
-
-create policy checks_all_authed on public.checks
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
 
 create policy staff_only_lockout on public.checks
   as permissive
@@ -6250,13 +6201,6 @@ create policy staff_only_lockout on public.costings
   to public
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
-
-create policy cutting_people_all_authed on public.cutting_people
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
 
 create policy cutting_people_staff_lockout on public.cutting_people
   as permissive
@@ -6452,13 +6396,6 @@ create policy staff_only_lockout on public.dr_items
   to public
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
-
-create policy dtr_days_all_authed on public.dtr_days
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
 
 create policy dtr_days_staff_lockout on public.dtr_days
   as permissive
@@ -6934,13 +6871,6 @@ create policy staff_only_lockout on public.hr_movements
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
 
-create policy hr_requests_all_authed on public.hr_requests
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
-
 create policy hr_requests_staff_lockout on public.hr_requests
   as permissive
   for all
@@ -7020,26 +6950,12 @@ create policy staff_only_lockout on public.hr_trainings
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
 
-create policy inbox_stars_all_authed on public.inbox_stars
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
-
 create policy inbox_stars_staff_lockout on public.inbox_stars
   as permissive
   for all
   to public
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
-
-create policy inhouse_sew_batches_all_authed on public.inhouse_sew_batches
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
 
 create policy inhouse_sew_batches_staff_lockout on public.inhouse_sew_batches
   as permissive
@@ -7048,26 +6964,12 @@ create policy inhouse_sew_batches_staff_lockout on public.inhouse_sew_batches
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
 
-create policy inhouse_sew_logs_all_authed on public.inhouse_sew_logs
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
-
 create policy inhouse_sew_logs_staff_lockout on public.inhouse_sew_logs
   as permissive
   for all
   to public
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
-
-create policy inhouse_sew_ops_all_authed on public.inhouse_sew_ops
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
 
 create policy inhouse_sew_ops_staff_lockout on public.inhouse_sew_ops
   as permissive
@@ -7428,13 +7330,6 @@ create policy materials_library_write on public.materials_library
    FROM profiles p
   WHERE ((p.id = auth.uid()) AND (p.deleted_at IS NULL) AND (p.role = ANY (ARRAY['admin'::text, 'purchasing'::text, 'purchasing_admin'::text, 'purchasing_personnel'::text])))))));
 
-create policy mec_all_authed on public.month_end_close
-  as permissive
-  for all
-  to authenticated
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
-
 create policy staff_only_lockout on public.month_end_close
   as permissive
   for all
@@ -7456,26 +7351,12 @@ create policy staff_only_lockout on public.notifications
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
 
-create policy office_item_log_all_authed on public.office_item_log
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
-
 create policy staff_only_lockout on public.office_item_log
   as permissive
   for all
   to public
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
-
-create policy office_items_all_authed on public.office_items
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
 
 create policy staff_only_lockout on public.office_items
   as permissive
@@ -7661,19 +7542,18 @@ create policy pc_staff_write on public.payment_channels
   using (is_staff())
   with check (is_staff());
 
-create policy payroll_config_all_authed on public.payroll_config
+create policy payroll_config_payroll_write on public.payroll_config
   as permissive
   for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  to authenticated
+  using (( SELECT is_payroll_staff() AS is_payroll_staff))
+  with check (( SELECT is_payroll_staff() AS is_payroll_staff));
 
-create policy payroll_config_staff_lockout on public.payroll_config
+create policy payroll_config_staff_read on public.payroll_config
   as permissive
-  for all
-  to public
-  using (( SELECT is_staff() AS is_staff))
-  with check (( SELECT is_staff() AS is_staff));
+  for select
+  to authenticated
+  using (( SELECT is_staff() AS is_staff));
 
 create policy payroll_entries_all on public.payroll_entries
   as permissive
@@ -7703,19 +7583,18 @@ create policy staff_only_lockout on public.payroll_garments
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
 
-create policy payroll_items_all_authed on public.payroll_items
+create policy payroll_items_own_read on public.payroll_items
   as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  for select
+  to authenticated
+  using ((employee_id IN ( SELECT my_employee_ids() AS my_employee_ids)));
 
-create policy payroll_items_staff_lockout on public.payroll_items
+create policy payroll_items_payroll_staff on public.payroll_items
   as permissive
   for all
-  to public
-  using (( SELECT is_staff() AS is_staff))
-  with check (( SELECT is_staff() AS is_staff));
+  to authenticated
+  using (( SELECT is_payroll_staff() AS is_payroll_staff))
+  with check (( SELECT is_payroll_staff() AS is_payroll_staff));
 
 create policy payroll_payouts_read on public.payroll_payouts
   as permissive
@@ -7741,19 +7620,20 @@ create policy staff_only_lockout on public.payroll_payouts
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
 
-create policy payroll_runs_all_authed on public.payroll_runs
+create policy payroll_runs_own_read on public.payroll_runs
   as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  for select
+  to authenticated
+  using ((EXISTS ( SELECT 1
+   FROM payroll_items i
+  WHERE ((i.run_id = payroll_runs.id) AND (i.employee_id IN ( SELECT my_employee_ids() AS my_employee_ids))))));
 
-create policy payroll_runs_staff_lockout on public.payroll_runs
+create policy payroll_runs_payroll_staff on public.payroll_runs
   as permissive
   for all
-  to public
-  using (( SELECT is_staff() AS is_staff))
-  with check (( SELECT is_staff() AS is_staff));
+  to authenticated
+  using (( SELECT is_payroll_staff() AS is_payroll_staff))
+  with check (( SELECT is_payroll_staff() AS is_payroll_staff));
 
 create policy payroll_settings_all on public.payroll_settings
   as permissive
@@ -7783,19 +7663,18 @@ create policy staff_only_lockout on public.payroll_sewers
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
 
-create policy payroll_tax_tables_all_authed on public.payroll_tax_tables
+create policy payroll_tax_tables_payroll_write on public.payroll_tax_tables
   as permissive
   for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
+  to authenticated
+  using (( SELECT is_payroll_staff() AS is_payroll_staff))
+  with check (( SELECT is_payroll_staff() AS is_payroll_staff));
 
-create policy payroll_tax_tables_staff_lockout on public.payroll_tax_tables
+create policy payroll_tax_tables_staff_read on public.payroll_tax_tables
   as permissive
-  for all
-  to public
-  using (( SELECT is_staff() AS is_staff))
-  with check (( SELECT is_staff() AS is_staff));
+  for select
+  to authenticated
+  using (( SELECT is_staff() AS is_staff));
 
 create policy pci_staff_all on public.pending_client_invites
   as permissive
@@ -7877,13 +7756,6 @@ create policy staff_only_lockout on public.petty_cash_replenishments
   to public
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
-
-create policy ph_holidays_all_authed on public.ph_holidays
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
 
 create policy ph_holidays_staff_lockout on public.ph_holidays
   as permissive
@@ -8478,26 +8350,12 @@ create policy subcon_assign_staff_all on public.subcon_assignments
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
 
-create policy subcon_cut_payroll_batches_all_authed on public.subcon_cut_payroll_batches
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
-
 create policy subcon_cut_payroll_batches_staff_lockout on public.subcon_cut_payroll_batches
   as permissive
   for all
   to public
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
-
-create policy subcon_cut_payroll_queue_all_authed on public.subcon_cut_payroll_queue
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
 
 create policy subcon_cut_payroll_queue_staff_lockout on public.subcon_cut_payroll_queue
   as permissive
@@ -8520,13 +8378,6 @@ create policy subcon_edit_log_all on public.subcon_edit_log
   using ((auth.uid() IS NOT NULL))
   with check ((auth.uid() IS NOT NULL));
 
-create policy subcon_legacy_paid_all_authed on public.subcon_legacy_paid
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
-
 create policy subcon_legacy_paid_staff_lockout on public.subcon_legacy_paid
   as permissive
   for all
@@ -8540,13 +8391,6 @@ create policy staff_only_lockout on public.subcon_payroll_batches
   to public
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
-
-create policy subcon_payroll_batches_all_authed on public.subcon_payroll_batches
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
 
 create policy staff_only_lockout on public.subcon_payroll_items
   as restrictive
@@ -8571,13 +8415,6 @@ create policy subcon_write_team_subcon_payroll_items on public.subcon_payroll_it
   with check ((EXISTS ( SELECT 1
    FROM profiles p
   WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))));
-
-create policy scpq_all_authed on public.subcon_payroll_queue
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
 
 create policy staff_only_lockout on public.subcon_payroll_queue
   as permissive
@@ -8689,13 +8526,6 @@ create policy staff_only_lockout on public.subcon_tasks
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
 
-create policy subcon_tasks_all_authed on public.subcon_tasks
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
-
 create policy staff_only_lockout on public.subcons
   as restrictive
   for all
@@ -8720,13 +8550,6 @@ create policy subcon_write_team_subcons on public.subcons
    FROM profiles p
   WHERE ((p.id = auth.uid()) AND (p.role = ANY (ARRAY['admin'::text, 'accounting'::text, 'production_supervisor'::text, 'purchasing'::text, 'purchasing_admin'::text]))))));
 
-create policy subli_cut_assignments_all_authed on public.subli_cut_assignments
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
-
 create policy subli_cut_assignments_staff_lockout on public.subli_cut_assignments
   as permissive
   for all
@@ -8734,26 +8557,12 @@ create policy subli_cut_assignments_staff_lockout on public.subli_cut_assignment
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
 
-create policy subli_cut_payroll_batches_all_authed on public.subli_cut_payroll_batches
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
-
 create policy subli_cut_payroll_batches_staff_lockout on public.subli_cut_payroll_batches
   as permissive
   for all
   to public
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
-
-create policy subli_cut_payroll_queue_all_authed on public.subli_cut_payroll_queue
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
 
 create policy subli_cut_payroll_queue_staff_lockout on public.subli_cut_payroll_queue
   as permissive
@@ -8816,13 +8625,6 @@ create policy staff_only_lockout on public.toolbox_initiatives
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
 
-create policy toolbox_initiatives_all_authed on public.toolbox_initiatives
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
-
 create policy staff_only_lockout on public.toolbox_meeting_activity
   as permissive
   for all
@@ -8830,26 +8632,12 @@ create policy staff_only_lockout on public.toolbox_meeting_activity
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
 
-create policy tbma_all_authed on public.toolbox_meeting_activity
-  as permissive
-  for all
-  to authenticated
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
-
 create policy staff_only_lockout on public.toolbox_meetings
   as permissive
   for all
   to public
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
-
-create policy tbm_all_authed on public.toolbox_meetings
-  as permissive
-  for all
-  to authenticated
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
 
 create policy staff_only_lockout on public.training_lessons
   as restrictive
@@ -9019,13 +8807,6 @@ create policy staff_only_lockout on public.vouchers
   with check (( SELECT is_staff() AS is_staff));
 
 create policy vouchers_all_authed on public.vouchers
-  as permissive
-  for all
-  to public
-  using ((auth.uid() IS NOT NULL))
-  with check ((auth.uid() IS NOT NULL));
-
-create policy work_schedules_all_authed on public.work_schedules
   as permissive
   for all
   to public

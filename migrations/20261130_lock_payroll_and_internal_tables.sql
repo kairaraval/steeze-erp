@@ -1,4 +1,5 @@
 -- Lock down payroll and other internal tables.
+-- Applied to the live database on 30 Nov 2026 (Supabase SQL editor).
 --
 -- Problem: 38 tables had two "OR" rules: "any signed-in user" OR "staff".
 -- Because either rule was enough, the staff rule did nothing, and any
