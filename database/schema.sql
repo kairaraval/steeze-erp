@@ -4755,9 +4755,19 @@ AS $function$
     where c.id = cid and (
       coalesce(c.visibility,'open') = 'open'
       or exists(select 1 from chat_channel_members m where m.channel_id = c.id and m.profile_id = auth.uid())
-      or exists(select 1 from profiles p where p.id = auth.uid() and p.role in ('admin','agm') and p.deleted_at is null)
+      or exists(select 1 from profiles p where p.id = auth.uid() and p.role = 'admin' and p.deleted_at is null)
     )
   )
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.chat_sees_all()
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  select exists(select 1 from profiles where id = auth.uid() and role = 'admin' and deleted_at is null)
 $function$
 ;
 
@@ -6023,7 +6033,7 @@ create policy chat_chan_visible on public.chat_channels
   as restrictive
   for select
   to public
-  using (((COALESCE(visibility, 'open'::text) = 'open'::text) OR chat_is_member(id) OR chat_is_manager()));
+  using (((COALESCE(visibility, 'open'::text) = 'open'::text) OR chat_is_member(id) OR chat_sees_all()));
 
 create policy chat_channels_all on public.chat_channels
   as permissive
