@@ -14,7 +14,10 @@ anything.
   row-level security applies exactly as in the app. `api/_lib/eezy-access.js`
   narrows it further to the areas each role sees in its sidebar (for example,
   production roles cannot ask about sales deals; non-finance roles see only their
-  own budget requests).
+  own budget requests). Sewing costs (subcon rates per garment and in-house
+  piece rates) are only for roles that see the Subcon Sewing / In-House Sewing
+  Payroll screens: admin, AGM, accounting, production, production supervisor,
+  production assistant, sewing lead and purchasing admin.
 - Readable tables and columns are listed in `api/_lib/eezy-catalog.json`, built
   from `database/schema.sql` by `node scripts/gen-eezy-catalog.js`. Bank details,
   files, signatures and commission settings are left out.

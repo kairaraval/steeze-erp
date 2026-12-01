@@ -126,7 +126,14 @@ async function runSummary(user, allowed, input) {
   const rows = r.body || [];
   const total = r.range && r.range.includes('/') ? Number(r.range.split('/')[1]) : rows.length;
   const out = { table, total_matching: total };
-  if (sum) out.sum_all = rows.reduce((a, x) => a + (Number(x[sum]) || 0), 0);
+  const stats = list => {
+    const v = list.filter(x => x[sum] != null && x[sum] !== '').map(x => Number(x[sum])).filter(n => Number.isFinite(n)).sort((a, b) => a - b);
+    if (!v.length) return {};
+    const mid = Math.floor(v.length / 2);
+    const r = n => Math.round(n * 100) / 100;
+    return { min: v[0], max: v[v.length - 1], average: r(v.reduce((a, n) => a + n, 0) / v.length), median: r(v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2) };
+  };
+  if (sum) { out.sum_all = rows.reduce((a, x) => a + (Number(x[sum]) || 0), 0); out.stats_all = stats(rows); }
   if (group) {
     const g = {};
     for (const x of rows) {
@@ -134,6 +141,7 @@ async function runSummary(user, allowed, input) {
       g[k] = g[k] || { count: 0 }; g[k].count++;
       if (sum) g[k].sum = (g[k].sum || 0) + (Number(x[sum]) || 0);
     }
+    if (sum) for (const k of Object.keys(g)) Object.assign(g[k], stats(rows.filter(x => (x[group] == null ? '(blank)' : String(x[group])) === k)));
     out.groups = g;
   }
   if (rows.length < total) out.note = `Only the first ${rows.length} of ${total} rows were summarised.`;
@@ -174,14 +182,14 @@ const TOOLS = [
   },
   {
     name: 'summarize_records',
-    description: 'Count rows (and optionally total a number column) in one table, optionally grouped by a column. Use this for "how many", "total value", "by stage / by status" questions instead of reading every row.',
+    description: 'Count rows in one table, optionally grouped by a column. With sum_column it also gives the total, min, max, average and median of that number column (overall and per group). Use this for "how many", "total value", "usual price", "by stage / by status" questions instead of reading every row.',
     input_schema: {
       type: 'object',
       properties: {
         table: { type: 'string' },
         filters: FILTER_SCHEMA,
         group_by: { type: 'string', description: 'Column to group by, e.g. stage or status.' },
-        sum_column: { type: 'string', description: 'Number column to total, e.g. value, total, amount.' },
+        sum_column: { type: 'string', description: 'Number column to total / get stats for, e.g. value, total, amount, rate_per_garment, rate.' },
       },
       required: ['table'],
     },
@@ -211,7 +219,8 @@ Purchase requests (purchase_requests.status): manual_request / department_reques
 Purchase orders (purchase_orders.status): draft, open = Placed, partial, received, cancelled.
 Requests for payment (rfps.status): pending_purchasing (needs proof), pending_agm, pending_finance, pending_admin, returned, approved (to pay), partial, paid, rejected, cancelled.
 Budget requests: status pending / approved / rejected / spent; agm_approval = 'pending_agm' means waiting for the AGM first.
-Logistics deliveries: status pending or delivered.`;
+Logistics deliveries: status pending or delivered.
+Sewing costs: subcon sewing price per piece = subcon_sends.rate_per_garment (subcons.default_rate is the usual rate). In-house sewing cost per piece = sum of inhouse_sew_ops.rate for one job's operations (or sum of payroll_garments.operations prices for the standard garment). For "how much do we usually pay to sew X", match garment names loosely with ilike (e.g. polo), then give the typical (median) and the range for subcon and for in-house separately, with how many batches/jobs it is based on.`;
 
 function systemPrompt(user, allowed) {
   const tableLines = Object.entries(allowed).map(([t, m]) =>

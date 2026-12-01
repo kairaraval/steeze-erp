@@ -35,6 +35,13 @@ const TABLES = {
   purchase_orders:     { area: 'purchasing', about: 'Purchase Orders (PO) to suppliers. status draft/open(placed)/partial/received/cancelled, total, payment_status, expected_date.' },
   suppliers:           { area: 'purchasing', about: 'Suppliers.' },
   rfps:                { area: 'purchasing', about: 'Requests for Payment to suppliers. status, amount, due_date.' },
+  // Sewing costs (what Steeze pays per garment). Only roles that see the
+  // Subcon Sewing / In-House Sewing Payroll screens.
+  subcons:             { area: 'sewing_costs', about: 'Sewing subcontractors. name, default_rate = their usual rate per garment (PHP), weekly_capacity, active.' },
+  subcon_sends:        { area: 'sewing_costs', about: 'Batches sent out to a sewing subcon. garment (e.g. polo shirt), quantity_sent, rate_per_garment = price paid per piece (PHP), date_sent, subcon_id, client_name, status.' },
+  subcon_payroll_items:{ area: 'sewing_costs', about: 'Lines of weekly subcon sewing payrolls: garment, garments_paid, rate_per_garment, line_total.' },
+  inhouse_sew_ops:     { area: 'sewing_costs', about: 'In-house sewing operations set up per job: op_name (e.g. attach collar), rate = piece rate paid to the sewer for that operation (PHP), job_id / lead_id, garment_id (payroll_garments). The in-house sewing cost of one garment = sum of the rates of all its operations on that job.' },
+  payroll_garments:    { area: 'sewing_costs', about: 'Garment types for in-house sewing pay, with operations = list of {name, price} piece rates. Sum of prices = standard in-house labour per garment.' },
   // Logistics (every role sees the logistics screens)
   logistics_deliveries:{ area: 'logistics', about: 'Daily delivery schedule. date, client_name, status, driver_id, delivered_at.' },
   trip_tickets:        { area: 'logistics', about: 'Driver trip tickets.' },
@@ -45,7 +52,9 @@ const TABLES = {
   profiles:            { area: 'people', about: 'Staff directory: id, name, role. Use it to turn any *_id / *_by user id into a name.', cols: ['id', 'name', 'role', 'deleted_at'] },
 };
 
-const ALL = ['sales', 'orders', 'production', 'purchasing', 'logistics', 'budgets', 'people'];
+const ALL = ['sales', 'orders', 'production', 'sewing_costs', 'purchasing', 'logistics', 'budgets', 'people'];
+// Roles that open the Subcon Sewing / In-House Sewing Payroll screens.
+const SEWING_COST_ROLES = ['production', 'production_supervisor', 'production_assistant', 'sewing_lead', 'purchasing_admin'];
 const SALES_ROLES = ['manager', 'sales_representative', 'assistant'];
 const FINANCE_ROLES = ['accounting', 'accounting_officer'];
 const PURCHASING_ROLES = ['purchasing', 'purchasing_admin', 'purchasing_personnel'];
@@ -53,6 +62,11 @@ const PURCHASING_ROLES = ['purchasing', 'purchasing_admin', 'purchasing_personne
 // Areas per role, and whether the role sees every budget request or only its own.
 function accessFor(role) {
   role = role || '';
+  const a = baseAccess(role);
+  if (SEWING_COST_ROLES.includes(role) && !a.areas.includes('sewing_costs')) a.areas = [...a.areas, 'sewing_costs'];
+  return a;
+}
+function baseAccess(role) {
   if (role === 'admin' || role === 'agm') return { areas: ALL, allBudgets: true };
   if (FINANCE_ROLES.includes(role)) return { areas: ALL, allBudgets: true };
   if (SALES_ROLES.includes(role)) return { areas: ['sales', 'orders', 'production', 'logistics', 'budgets', 'people'], allBudgets: false };
