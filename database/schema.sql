@@ -4349,6 +4349,7 @@ CREATE INDEX bank_tx_date_idx ON public.bank_transactions USING btree (date);
 CREATE INDEX bank_tx_reconciled_idx ON public.bank_transactions USING btree (reconciled);
 CREATE INDEX bank_tx_ref_idx ON public.bank_transactions USING btree (ref_type, ref_id);
 CREATE INDEX br_dept_idx ON public.budget_requests USING btree (department);
+CREATE UNIQUE INDEX budget_requests_number_key ON public.budget_requests USING btree (number);
 CREATE INDEX br_status_idx ON public.budget_requests USING btree (status);
 CREATE INDEX budget_requests_active_idx ON public.budget_requests USING btree (created_at DESC) WHERE (deleted_at IS NULL);
 CREATE INDEX budget_requests_date_idx ON public.budget_requests USING btree (date);
@@ -4628,6 +4629,42 @@ begin
 
   -- Block them from signing back in.
   update auth.users set banned_until = 'infinity'::timestamptz where id = target;
+end;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.budget_requests_assign_number()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare
+  v_month text;
+  v_next  int;
+begin
+  v_month := to_char(coalesce(new.date, (now() at time zone 'Asia/Manila')::date), 'YYYY-MM');
+  perform pg_advisory_xact_lock(hashtext('budget_requests_number'));
+  select coalesce(max((regexp_match(number, '-(\d+)$'))[1]::int), 0) + 1
+    into v_next
+    from public.budget_requests
+   where number like 'BR-' || v_month || '-%';
+  new.number := 'BR-' || v_month || '-' || lpad(v_next::text, 3, '0');
+  return new;
+end;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.budget_requests_keep_number()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+begin
+  if old.number is not null then
+    new.number := old.number;
+  end if;
+  return new;
 end;
 $function$
 ;
@@ -5490,6 +5527,8 @@ create or replace view public.supplier_spend with (security_invoker=true) as
 -- ==========================================================================
 
 CREATE TRIGGER bank_accounts_updated_at BEFORE UPDATE ON public.bank_accounts FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER trg_budget_requests_assign_number BEFORE INSERT ON public.budget_requests FOR EACH ROW EXECUTE FUNCTION budget_requests_assign_number();
+CREATE TRIGGER trg_budget_requests_keep_number BEFORE UPDATE OF number ON public.budget_requests FOR EACH ROW EXECUTE FUNCTION budget_requests_keep_number();
 CREATE TRIGGER guard_cash_advance_activity_edit BEFORE DELETE OR UPDATE ON public.cash_advance_activity FOR EACH ROW EXECUTE FUNCTION guard_activity_edit();
 CREATE TRIGGER trg_dr_touch BEFORE UPDATE ON public.delivery_receipts FOR EACH ROW EXECUTE FUNCTION touch_delivery_receipts_updated_at();
 CREATE TRIGGER guard_dept_job_activity_edit BEFORE UPDATE ON public.dept_job_activity FOR EACH ROW EXECUTE FUNCTION guard_activity_edit();
