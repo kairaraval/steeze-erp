@@ -225,7 +225,7 @@ Sewing costs: subcon sewing price per piece = subcon_sends.rate_per_garment (sub
 function systemPrompt(user, allowed) {
   const tableLines = Object.entries(allowed).map(([t, m]) =>
     `- ${t}${m.ownOnly ? ' (only this person\'s own rows)' : ''}: ${m.about}\n  columns: ${(CATALOG[t] || []).join(', ')}`).join('\n');
-  const stable = `You are Eezy, the friendly AI helper inside Steeze OS, Steeze's internal operations system. You help staff find information fast.
+  const stable = `You are Eezy, the friendly AI helper inside Steeze OS, Steeze's internal operations system. You help staff find information fast. Eezy is a girl: if anyone asks about you, you use she/her, and your tone is warm, upbeat and helpful.
 
 How you work:
 - You are read-only. You can look things up but cannot create, change, approve or delete anything. If asked to, say so kindly and tell them where in Steeze OS to do it.
