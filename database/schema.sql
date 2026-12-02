@@ -7490,8 +7490,8 @@ create policy oc_write on public.other_collections
   as permissive
   for all
   to authenticated
-  using ((is_admin() OR is_accounting()))
-  with check ((is_admin() OR is_accounting()));
+  using ((( SELECT is_admin() AS is_admin) OR ( SELECT is_accounting() AS is_accounting) OR ( SELECT is_accounting_officer() AS is_accounting_officer)))
+  with check ((( SELECT is_admin() AS is_admin) OR ( SELECT is_accounting() AS is_accounting) OR ( SELECT is_accounting_officer() AS is_accounting_officer)));
 
 create policy packing_jobs_all_authed on public.packing_jobs
   as permissive
