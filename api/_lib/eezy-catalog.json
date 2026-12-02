@@ -598,6 +598,20 @@
   "operations:jsonb",
   "created_at:timestamptz"
  ],
+ "sales_resources": [
+  "id:uuid",
+  "category:text",
+  "title:text",
+  "file_name:text",
+  "file_type:text",
+  "notes:text",
+  "created_at:timestamptz",
+  "deleted_at:timestamptz",
+  "folder:text",
+  "garment_type:text",
+  "moq:integer",
+  "unit_price:numeric"
+ ],
  "logistics_deliveries": [
   "id:uuid",
   "date:date",

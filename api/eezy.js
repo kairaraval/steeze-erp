@@ -196,7 +196,35 @@ const TOOLS = [
   },
 ];
 
-async function runTool(user, allowed, name, input) {
+const SHOW_IMAGES_TOOL = {
+  name: 'show_images',
+  description: 'Show photos from the Sales Resources library (size charts, designs, sizers, payment channels) in the chat, so the person sees the actual image and can tap to enlarge it. First find the rows with query_records on sales_resources, then pass their ids here (at most 6). Only image files are shown.',
+  input_schema: {
+    type: 'object',
+    properties: { ids: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 6, description: 'sales_resources ids to show.' } },
+    required: ['ids'],
+  },
+};
+
+// Reads the chosen library rows WITH THE PERSON'S OWN SESSION (so database
+// rules apply) and hands the storage paths to the browser, which signs them
+// with that same session to display. Nothing is copied or made public.
+async function runShowImages(user, allowed, input, images) {
+  if (!allowed.sales_resources) throw new Error('The Sales Resources library is not available to this role.');
+  const ids = (Array.isArray(input.ids) ? input.ids : []).filter(x => /^[0-9a-f-]{36}$/i.test(String(x))).slice(0, 6);
+  if (!ids.length) throw new Error('Pass the ids of sales_resources rows (uuids) to show.');
+  const r = await sbGet(user.token, '/rest/v1/sales_resources?select=id,title,category,folder,file_path,file_type&deleted_at=is.null&id=in.(' + ids.join(',') + ')');
+  if (!r.ok) return { error: `Database said ${r.status}` };
+  const rows = (r.body || []).filter(x => x.file_path && (/^image\//.test(x.file_type || '') || /\.(png|jpe?g|webp|gif)$/i.test(x.file_path)));
+  for (const x of rows) if (!images.some(i => i.id === x.id)) images.push({ id: x.id, title: x.title || 'Photo', path: x.file_path });
+  return { shown: rows.map(x => x.title), not_images_or_not_found: ids.length - rows.length };
+}
+
+async function runTool(user, allowed, name, input, images) {
+  if (name === 'show_images') {
+    try { const out = await runShowImages(user, allowed, input || {}, images || []); return { text: JSON.stringify(out), isError: !!out.error }; }
+    catch (e) { return { text: String(e.message || e), isError: true }; }
+  }
   try {
     const result = name === 'summarize_records' ? await runSummary(user, allowed, input || {})
       : name === 'query_records' ? await runQuery(user, allowed, input || {})
@@ -234,6 +262,7 @@ How you work:
 - Turn user ids into names with the profiles table. Never show raw ids or uuids.
 - Keep answers short and skimmable: lead with the answer, then a few bullets. Use plain language a busy team member understands. Use ₱ and thousands separators.
 - When listing records, include the number or title people recognise (SO number, project title, client name) and the date that matters.
+- When someone asks for a size chart, design, sizer or other library picture, look it up in sales_resources (match the garment loosely with ilike on title, e.g. "polo") and call show_images so they see the actual photo. Then reply in one or two short lines naming what you're showing. If several match, show up to 6 and say what else exists.
 
 Steeze OS reference:
 ${GLOSSARY}`;
@@ -334,13 +363,14 @@ module.exports = async function handler(req, res) {
   }
 
   const usage = { input: 0, output: 0, cache_read: 0, lookups: 0 };
+  const images = []; // photos Eezy chose to show (from show_images)
   try {
     for (let round = 0; ; round++) {
       const resp = await client.messages.create({
         model: MODEL,
         max_tokens: 4000,
         system: systemPrompt(user, allowed),
-        tools: mode === 'chat' ? TOOLS : undefined,
+        tools: mode === 'chat' ? (allowed.sales_resources ? [...TOOLS, SHOW_IMAGES_TOOL] : TOOLS) : undefined,
         output_config: { effort: mode === 'chat' ? 'medium' : 'low' },
         messages,
       });
@@ -354,7 +384,7 @@ module.exports = async function handler(req, res) {
         const calls = resp.content.filter(b => b.type === 'tool_use');
         usage.lookups += calls.length;
         const results = await Promise.all(calls.map(async b => {
-          const r = await runTool(user, allowed, b.name, b.input);
+          const r = await runTool(user, allowed, b.name, b.input, images);
           return { type: 'tool_result', tool_use_id: b.id, content: r.text, is_error: r.isError };
         }));
         messages.push({ role: 'user', content: results });
@@ -363,7 +393,7 @@ module.exports = async function handler(req, res) {
       let answer = resp.content.filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
       if (resp.stop_reason === 'tool_use') answer = (answer ? answer + '\n\n' : '') + 'That question needed more lookups than I am allowed per question. Try asking something narrower.';
       if (!answer) answer = "I couldn't put an answer together. Please try rephrasing.";
-      res.status(200).json({ answer, usage });
+      res.status(200).json({ answer, images, usage });
       return;
     }
   } catch (e) {

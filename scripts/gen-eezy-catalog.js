@@ -18,8 +18,7 @@ for (const t of Object.keys(TABLES)) {
   const cols = m[1].split('\n').map(l => l.trim()).filter(Boolean)
     .map(l => { const p = l.replace(/,$/, '').split(/\s+/); return { name: p[0].replace(/"/g, ''), type: p[1] }; })
     .filter(c => c.name && !/^(constraint|primary|unique|check|foreign)$/i.test(c.name))
-    .filter(c => !DROP.test(c.name))
-    .filter(c => !TABLES[t].cols || TABLES[t].cols.includes(c.name));
+    .filter(c => TABLES[t].cols ? TABLES[t].cols.includes(c.name) : !DROP.test(c.name));
   out[t] = cols.map(c => c.name + ':' + c.type.replace(/^timestamp$/, 'timestamptz'));
 }
 fs.writeFileSync(path.join(__dirname, '..', 'api', '_lib', 'eezy-catalog.json'), JSON.stringify(out, null, 1) + '\n');
