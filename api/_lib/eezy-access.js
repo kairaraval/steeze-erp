@@ -42,6 +42,8 @@ const TABLES = {
   subcon_payroll_items:{ area: 'sewing_costs', about: 'Lines of weekly subcon sewing payrolls: garment, garments_paid, rate_per_garment, line_total.' },
   inhouse_sew_ops:     { area: 'sewing_costs', about: 'In-house sewing operations set up per job: op_name (e.g. attach collar), rate = piece rate paid to the sewer for that operation (PHP), job_id / lead_id, garment_id (payroll_garments). The in-house sewing cost of one garment = sum of the rates of all its operations on that job.' },
   payroll_garments:    { area: 'sewing_costs', about: 'Garment types for in-house sewing pay, with operations = list of {name, price} piece rates. Sum of prices = standard in-house labour per garment.' },
+  // Sales Resources library (size charts, designs, sizers, payment channels).
+  sales_resources:     { area: 'resources', about: 'Sales → Resources library. category: size_charts, designs, sizers, payment_channels, pricelist. folder (size charts: TRADITIONAL, SUBLIMATION, INTERNAL (RM), BRAND), title, garment_type, file_type (image/... for photos). To show a photo, find the rows here and call show_images with their ids.', cols: ['id', 'category', 'title', 'folder', 'garment_type', 'file_name', 'file_type', 'notes', 'moq', 'unit_price', 'created_at', 'deleted_at'] },
   // Logistics (every role sees the logistics screens)
   logistics_deliveries:{ area: 'logistics', about: 'Daily delivery schedule. date, client_name, status, driver_id, delivered_at.' },
   trip_tickets:        { area: 'logistics', about: 'Driver trip tickets.' },
@@ -60,9 +62,13 @@ const FINANCE_ROLES = ['accounting', 'accounting_officer'];
 const PURCHASING_ROLES = ['purchasing', 'purchasing_admin', 'purchasing_personnel'];
 
 // Areas per role, and whether the role sees every budget request or only its own.
+// Roles that see Sales → Resources in the sidebar.
+const RESOURCE_ROLES = ['admin', 'agm', ...SALES_ROLES];
+
 function accessFor(role) {
   role = role || '';
   const a = baseAccess(role);
+  if (RESOURCE_ROLES.includes(role)) a.areas = [...a.areas, 'resources'];
   if (SEWING_COST_ROLES.includes(role) && !a.areas.includes('sewing_costs')) a.areas = [...a.areas, 'sewing_costs'];
   return a;
 }
