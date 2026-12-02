@@ -30,6 +30,7 @@ anything.
 | `ANTHROPIC_API_KEY` | required — the key from console.anthropic.com |
 | `EEZY_MODEL` | optional — defaults to `claude-haiku-5-5` |
 | `EEZY_ENABLED` | optional — set to `off` to switch Eezy off instantly |
+| `EEZY_USERS` | optional — who may use Eezy: `all`, or a comma list of profile ids. Unset = the pilot list in `api/eezy.js` (kaira + Miko, from 2026-12-02). |
 
 ## Spending guards
 
