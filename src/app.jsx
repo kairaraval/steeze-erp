@@ -34241,7 +34241,7 @@ function SupplierDetail({ supplier, orders, items, profile, bankAccounts, reload
   async function supplierUsage(id){
     const cnt = async (table, col='supplier_id') => { const { count, error } = await sb.from(table).select('id', { count:'exact', head:true }).eq(col, id); if(error) throw error; return count||0; };
     const [po, vouchers, rfps, returns, itemsN, matLib] = await Promise.all([cnt('purchase_orders'), cnt('vouchers'), cnt('rfps'), cnt('supplier_returns'), cnt('items'), cnt('materials_library')]);
-    const { count:prs, error:prErr } = await sb.from('purchase_requests').select('id', { count:'exact', head:true }).contains('lines', [{ supplier_id:id }]).is('deleted_at', null);
+    const { count:prs, error:prErr } = await sb.from('purchase_requests').select('id', { count:'exact', head:true }).contains('lines', JSON.stringify([{ supplier_id:id }])).is('deleted_at', null);
     if(prErr) throw prErr;
     return [[po,'purchase order'],[prs||0,'purchase request'],[vouchers,'voucher'],[rfps,'RFP'],[returns,'supplier return'],[itemsN,'inventory item'],[matLib,'materials library entry']].filter(([n])=>n>0);
   }
