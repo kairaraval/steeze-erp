@@ -11,6 +11,20 @@
 //                      workspace in the Anthropic Console (Limits page).
 //   EEZY_MODEL         optional, defaults to claude-haiku-5-5.
 //   EEZY_ENABLED       optional; set to "off" to switch Eezy off instantly.
+//   EEZY_USERS         optional; who may use Eezy. "all" = everyone. Otherwise a
+//                      comma list of profile ids. Unset = PILOT_USERS below.
+
+// Pilot (2026-12-02): only kaira and Miko until the office launch. To open Eezy
+// to everyone, set PILOT_USERS = 'all' (or EEZY_USERS=all in Vercel + redeploy).
+const PILOT_USERS = [
+  'ffb1f60b-3872-4163-b7ac-df00bb9f70d8', // Kaira Raval
+  '43d4bce5-9585-446d-a186-a8da458a6792', // Miko Raval
+];
+function eezyAllowedFor(userId) {
+  const env = String(process.env.EEZY_USERS || '').trim();
+  const list = env ? (env.toLowerCase() === 'all' ? 'all' : env.split(',').map(x => x.trim()).filter(Boolean)) : PILOT_USERS;
+  return list === 'all' || list.includes(userId);
+}
 
 const Anthropic = require('@anthropic-ai/sdk').default || require('@anthropic-ai/sdk');
 const { tablesFor } = require('./_lib/eezy-access.js');
@@ -332,15 +346,20 @@ async function briefingData(user, allowed) {
 // ── HTTP handler ────────────────────────────────────────────────────────────
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  if (req.method !== 'POST') { res.status(405).json({ error: 'Use POST' }); return; }
-  if (String(process.env.EEZY_ENABLED || '').toLowerCase() === 'off') { res.status(503).json({ error: 'Eezy is switched off right now.' }); return; }
-  if (!process.env.ANTHROPIC_API_KEY) { res.status(503).json({ error: 'Eezy is not set up yet (no API key). Ask an admin.' }); return; }
+  if (req.method !== 'POST' && req.method !== 'GET') { res.status(405).json({ error: 'Use POST' }); return; }
+  const off = String(process.env.EEZY_ENABLED || '').toLowerCase() === 'off';
 
   const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (!token) { res.status(401).json({ error: 'Please sign in again.' }); return; }
   const who = await whoIs(token);
   if (!who) { res.status(401).json({ error: 'Please sign in again.' }); return; }
   const user = { ...who, token };
+  const mayUse = !off && eezyAllowedFor(user.id);
+  // GET = "should this person see the Ask Eezy button?"
+  if (req.method === 'GET') { res.status(200).json({ available: mayUse }); return; }
+  if (off) { res.status(503).json({ error: 'Eezy is switched off right now.' }); return; }
+  if (!mayUse) { res.status(403).json({ error: 'Eezy is not available to your account yet.' }); return; }
+  if (!process.env.ANTHROPIC_API_KEY) { res.status(503).json({ error: 'Eezy is not set up yet (no API key). Ask an admin.' }); return; }
   if (overLimit(user.id)) { res.status(429).json({ error: 'You have asked Eezy a lot this hour. Please try again a bit later.' }); return; }
 
   const body = typeof req.body === 'string' ? (() => { try { return JSON.parse(req.body); } catch (_) { return {}; } })() : (req.body || {});
