@@ -2,7 +2,7 @@
 
 This folder is a written record of how the live Supabase database is built.
 It was copied from the live database on **30 Nov 2026** (after Build 1047).
-Updated afterwards for the database fixes in `migrations/20261130_*.sql`, `migrations/20261201_*.sql` and `migrations/20261202_*.sql`.
+Updated afterwards for the database fixes in `migrations/20261130_*.sql`, `migrations/20261201_*.sql` `migrations/20261202_*.sql` and `migrations/20261203_*.sql`.
 
 Nothing in this folder runs by itself. The app does not read it, Vercel does not
 use it, and it does not change the live database. It is a reference so that
@@ -15,7 +15,7 @@ future changes can be compared against a known starting point.
 | `schema.sql` | The full structure: every table and column, keys and links between tables, indexes, database functions, views, triggers, row level security (who can see and edit what), storage buckets and their access rules, and which tables send live updates. |
 | `migration_history.txt` | The list of 309 changes that have already been applied to the live database, oldest first, by version and name. |
 
-Snapshot totals: 205 tables, 3 views, 53 functions, 33 triggers, 515 constraints,
+Snapshot totals: 205 tables, 3 views, 54 functions, 34 triggers, 515 constraints,
 488 indexes, 443 table access rules (RLS policies), 3 storage buckets with
 12 storage access rules, 10 tables on live updates (realtime).
 
