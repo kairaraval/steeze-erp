@@ -5339,7 +5339,7 @@ begin
   values (num, so.id, so.lead_id, so.client_id, so.client_name,
           'full', lines, coalesce(so.subtotal,0), coalesce(so.discount,0),
           coalesce(so.vat_amount,0), coalesce(so.total,0),
-          bal, paid, bal, 'issued',
+          bal, paid, bal, case when bal <= 0.01 then 'paid' else 'issued' end,
           (now() at time zone 'Asia/Manila')::date,
           coalesce(so.delivered_at, (now() at time zone 'Asia/Manila')::date) + days,
           so.payment_terms,
@@ -5577,6 +5577,37 @@ CREATE OR REPLACE FUNCTION public.so_comment_counts()
 AS $function$ select sales_order_id, count(*)::bigint from public.sales_order_activity where type='comment' and sales_order_id is not null group by sales_order_id $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.sync_invoices_with_so_paid()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+declare rec numeric;
+begin
+  -- Never let this block a payment being saved.
+  begin
+    if NEW.status = 'paid' and OLD.status is distinct from 'paid' then
+      update invoices
+         set status = 'paid', payments_received = total, balance_due = 0, amount_due = 0
+       where sales_order_id = NEW.id and status in ('issued','partially_paid');
+    elsif OLD.status = 'paid' and NEW.status is distinct from 'paid' then
+      rec := greatest(0, coalesce(NEW.amount_paid, 0));
+      update invoices
+         set status = case when least(total, rec) > 0.01 then 'partially_paid' else 'issued' end,
+             payments_received = least(total, rec),
+             balance_due = greatest(0, total - rec),
+             amount_due  = greatest(0, total - rec)
+       where sales_order_id = NEW.id and status = 'paid';
+    end if;
+  exception when others then
+    raise warning 'invoice paid-sync for SO % skipped: %', NEW.id, sqlerrm;
+  end;
+  return NEW;
+end;
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.touch_delivery_receipts_updated_at()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -5696,6 +5727,7 @@ CREATE TRIGGER pattern_pieces_touch BEFORE UPDATE ON public.pattern_pieces FOR E
 CREATE TRIGGER trg_prodjob_delivered AFTER UPDATE ON public.production_jobs FOR EACH ROW EXECUTE FUNCTION on_prodjob_delivered();
 CREATE TRIGGER trg_lead_delivered_invoice AFTER UPDATE OF stage ON public.leads FOR EACH ROW EXECUTE FUNCTION on_lead_delivered_invoice();
 CREATE TRIGGER trg_so_delivered_invoice AFTER UPDATE OF delivered_at ON public.sales_orders FOR EACH ROW EXECUTE FUNCTION on_so_delivered_invoice();
+CREATE TRIGGER trg_so_paid_sync_invoices AFTER UPDATE OF status ON public.sales_orders FOR EACH ROW EXECUTE FUNCTION sync_invoices_with_so_paid();
 CREATE TRIGGER trg_sales_orders_assign_number BEFORE INSERT ON public.sales_orders FOR EACH ROW EXECUTE FUNCTION sales_orders_assign_number();
 CREATE TRIGGER sales_orders_updated_at BEFORE UPDATE ON public.sales_orders FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER trg_sc_on_so_insert AFTER INSERT ON public.sales_orders FOR EACH ROW EXECUTE FUNCTION sc_on_so_insert();
