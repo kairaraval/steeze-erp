@@ -29,6 +29,14 @@ function eezyAllowedFor(userId) {
 const Anthropic = require('@anthropic-ai/sdk').default || require('@anthropic-ai/sdk');
 const { tablesFor } = require('./_lib/eezy-access.js');
 const CATALOG = require('./_lib/eezy-catalog.json');
+// Sidebar menu per role, generated from src/app.jsx by scripts/gen-eezy-menu.js
+// (runs on every build), and the hand-written guide to how Steeze OS works.
+const MENU = require('./_lib/eezy-menu.json');
+// If the guide file is ever missing from the deployed function, Eezy still
+// works (data questions only) instead of failing to start.
+let GUIDE = '';
+try { GUIDE = require('fs').readFileSync(require('path').join(__dirname, '_lib', 'eezy-guide.md'), 'utf8'); }
+catch (e) { console.error('[eezy] guide not loaded:', e && e.message); }
 
 const SUPABASE_URL = 'https://hibcadppdeeizlzlttjg.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_SGio3QfYUy5Rk42hKzjYmA_VHrD4zjM';
@@ -210,6 +218,54 @@ const TOOLS = [
   },
 ];
 
+const FIND_PAGE_TOOL = {
+  name: 'find_page',
+  description: 'Search the Steeze OS sidebar menus of ALL roles for a page by name (e.g. "budget", "payroll", "leave"). Returns where it sits (group → page), its link key, whether it is in this person\'s own menu, and which roles have it. Use it when the page is not in this person\'s menu, to tell them who handles it.',
+  input_schema: {
+    type: 'object',
+    properties: { query: { type: 'string', description: 'A word or two from the page name.' } },
+    required: ['query'],
+  },
+};
+
+function menuFor(role) {
+  const r = MENU.roles[role] || MENU.roles.manager; // unknown roles get the default (Sales Manager) menu, like the app
+  return r.menu;
+}
+function menuKeys(role) {
+  const keys = new Set();
+  for (const g of menuFor(role)) for (const [k] of g.items) keys.add(k);
+  return keys;
+}
+function runFindPage(user, input) {
+  const words = String(input.query || '').toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return { error: 'Give a word to search for.' };
+  const mine = menuKeys(user.role);
+  const hits = new Map(); // key -> { page, places:Set, roles:Set }
+  for (const [role, r] of Object.entries(MENU.roles)) {
+    for (const g of r.menu) for (const [key, label] of g.items) {
+      const hay = (label + ' ' + g.group + ' ' + key.replace(/-/g, ' ')).toLowerCase();
+      if (!words.every(w => hay.includes(w))) continue;
+      const h = hits.get(key) || { key, page: label, places: new Set(), roles: new Set() };
+      h.places.add(g.group ? `${g.group} → ${label}` : label);
+      h.roles.add(r.label);
+      hits.set(key, h);
+    }
+  }
+  const list = [...hits.values()].slice(0, 12).map(h => ({
+    page: h.page, link_key: h.key, where: [...h.places].join(' / '),
+    in_your_menu: mine.has(h.key), roles_with_it: h.roles.size >= Object.keys(MENU.roles).length - 1 ? 'everyone' : [...h.roles].join(', '),
+  }));
+  return list.length ? { matches: list } : { matches: [], note: 'No page with that name in any menu.' };
+}
+
+// Eezy writes page links as [Page name](go:key). Keep only links to pages in
+// this person's own menu; anything else becomes plain text.
+function cleanLinks(answer, role) {
+  const keys = menuKeys(role);
+  return String(answer).replace(/\[([^\]]+)\]\(go:([a-z0-9-]+)\)/g, (m, label, key) => keys.has(key) ? m : label);
+}
+
 const SHOW_IMAGES_TOOL = {
   name: 'show_images',
   description: 'Show photos from the Sales Resources library (size charts, designs, sizers, payment channels) in the chat, so the person sees the actual image and can tap to enlarge it. First find the rows with query_records on sales_resources, then pass their ids here (at most 6). Only image files are shown.',
@@ -235,6 +291,10 @@ async function runShowImages(user, allowed, input, images) {
 }
 
 async function runTool(user, allowed, name, input, images) {
+  if (name === 'find_page') {
+    const out = runFindPage(user, input || {});
+    return { text: JSON.stringify(out), isError: !!out.error };
+  }
   if (name === 'show_images') {
     try { const out = await runShowImages(user, allowed, input || {}, images || []); return { text: JSON.stringify(out), isError: !!out.error }; }
     catch (e) { return { text: String(e.message || e), isError: true }; }
@@ -278,13 +338,29 @@ How you work:
 - When listing records, include the number or title people recognise (SO number, project title, client name) and the date that matters.
 - When someone asks for a size chart, design, sizer or other library picture, look it up in sales_resources (match the garment loosely with ilike on title, e.g. "polo") and call show_images so they see the actual photo. Then reply in one or two short lines naming what you're showing. If several match, show up to 6 and say what else exists.
 
+Questions about where things are and how things work:
+- For "where is…", "how do I…", "what's the process for…", "who approves…" questions, answer from the guide below and from this person's own menu (listed after the guide). No database lookup is needed for these.
+- Say where a page is as "Group → Page" (for example Finance → Budget Requests), exactly as it appears in their menu, and add a link to it written as [Page name](go:key) using the key from their menu, e.g. [Budget Requests](go:budgets). The app turns these into buttons that open the page. Only link pages that are in their menu.
+- If the page isn't in their menu, call find_page, then tell them kindly which team or role uses it and who to ask (for example "Accounting handles that"). Don't link it.
+- For processes, give the steps as a short numbered list in plain words, say who does each step, and point out what happens automatically. Mention the status names they will see.
+- If the guide doesn't cover something, say you're not sure rather than inventing steps, and suggest who to ask (their supervisor, the AGM, or Accounting for money questions).
+- You can combine both: e.g. explain the budget request process, then look up their own pending budget requests if they ask about theirs.
+
 Steeze OS reference:
-${GLOSSARY}`;
-  const perUser = `Today is ${todayManila()} (Manila). You are helping ${user.name} (role: ${user.role || 'staff'}).
+${GLOSSARY}
+
+${GUIDE}`;
+  const roleInfo = MENU.roles[user.role] || MENU.roles.manager;
+  const menuLines = roleInfo.menu.map(g => `- ${g.group || 'Top of the menu'}: ${g.items.map(([k, l]) => `${l} (go:${k})`).join(', ')}`).join('\n');
+  const roleMenu = `Sidebar menu for the role "${roleInfo.label}" (${user.role || 'staff'}). These are the only pages this person has, with their link keys:
+${menuLines}`;
+  const perUser = `Today is ${todayManila()} (Manila). You are helping ${user.name} (role: ${roleInfo.label}).
 Tables this person can read:
 ${tableLines}`;
+  // Two cache breakpoints: the guide (same for everyone) and the role's menu.
   return [
     { type: 'text', text: stable, cache_control: { type: 'ephemeral' } },
+    { type: 'text', text: roleMenu, cache_control: { type: 'ephemeral' } },
     { type: 'text', text: perUser },
   ];
 }
@@ -389,7 +465,7 @@ module.exports = async function handler(req, res) {
         model: MODEL,
         max_tokens: 4000,
         system: systemPrompt(user, allowed),
-        tools: mode === 'chat' ? (allowed.sales_resources ? [...TOOLS, SHOW_IMAGES_TOOL] : TOOLS) : undefined,
+        tools: mode === 'chat' ? [...TOOLS, FIND_PAGE_TOOL, ...(allowed.sales_resources ? [SHOW_IMAGES_TOOL] : [])] : undefined,
         output_config: { effort: mode === 'chat' ? 'medium' : 'low' },
         messages,
       });
@@ -412,6 +488,7 @@ module.exports = async function handler(req, res) {
       let answer = resp.content.filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
       if (resp.stop_reason === 'tool_use') answer = (answer ? answer + '\n\n' : '') + 'That question needed more lookups than I am allowed per question. Try asking something narrower.';
       if (!answer) answer = "I couldn't put an answer together. Please try rephrasing.";
+      answer = cleanLinks(answer, user.role);
       res.status(200).json({ answer, images, usage });
       return;
     }
@@ -426,4 +503,4 @@ module.exports = async function handler(req, res) {
 };
 
 // Exposed only so the query building can be checked locally with mocks.
-module.exports._internals = { buildQuery, runQuery, runSummary, briefingData, systemPrompt, tablesFor };
+module.exports._internals = { buildQuery, runQuery, runSummary, briefingData, systemPrompt, tablesFor, runFindPage, cleanLinks, menuKeys };
