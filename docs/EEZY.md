@@ -40,6 +40,13 @@ anything.
 - Page links: Eezy writes `[Budget Requests](go:budgets)`; the chat panel shows it
   as a button that opens the page. The server drops links to pages outside the
   person's menu, and the panel only shows buttons for pages in their menu.
+- **Product knowledge (Build 1085):** `read_training` reads Steeze's training
+  modules. Lessons written in the app's Training page are read live from
+  `training_modules` / `training_lessons` (cached ~10 minutes), so new lessons are
+  picked up without a deploy. Modules that are HTML files in `training-assets/`
+  are split into sections at build time by `scripts/gen-eezy-training.js` into
+  `api/_lib/eezy-training-assets.json`. Each question carries a short index of
+  lesson titles; Eezy reads the lessons she needs. Quiz sections are left out.
 
 ## Settings (Vercel → Project → Settings → Environment Variables)
 

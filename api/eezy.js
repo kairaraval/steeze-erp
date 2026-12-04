@@ -266,6 +266,92 @@ function cleanLinks(answer, role) {
   return String(answer).replace(/\[([^\]]+)\]\(go:([a-z0-9-]+)\)/g, (m, label, key) => keys.has(key) ? m : label);
 }
 
+// ── Training library (product knowledge) ───────────────────────────────────
+// Lessons written in the Training page live in training_modules /
+// training_lessons (read with the person's own session; any staff member can
+// read them). Modules that are HTML files in training-assets/ are pre-split
+// into sections at build time (scripts/gen-eezy-training.js).
+let TRAINING_ASSETS = {};
+try { TRAINING_ASSETS = require('./_lib/eezy-training-assets.json'); }
+catch (e) { console.error('[eezy] training assets not loaded:', e && e.message); }
+const TRAINING_TTL = 10 * 60e3;
+let trainingCache = null; // { at, sections:[{id, module, track, title, text}] }
+
+async function loadTraining(token) {
+  if (trainingCache && Date.now() - trainingCache.at < TRAINING_TTL) return trainingCache.sections;
+  const [m, l] = await Promise.all([
+    sbGet(token, '/rest/v1/training_modules?select=id,title,track,position&deleted_at=is.null&order=position.asc,created_at.asc'),
+    sbGet(token, '/rest/v1/training_lessons?select=id,module_id,title,body,html,content_type,position&deleted_at=is.null&order=position.asc,created_at.asc'),
+  ]);
+  if (!m.ok || !l.ok || !Array.isArray(m.body) || !Array.isArray(l.body)) return trainingCache ? trainingCache.sections : [];
+  const sections = [];
+  let n = 0;
+  for (const mod of m.body) {
+    for (const les of l.body.filter(x => x.module_id === mod.id)) {
+      const asset = /^asset:(\S+)/.exec(String(les.html || '').trim());
+      if (asset && TRAINING_ASSETS[asset[1]]) {
+        for (const sec of TRAINING_ASSETS[asset[1]].sections) sections.push({ id: 'T' + (++n), module: mod.title, track: mod.track || '', title: sec.title, text: sec.text });
+      } else {
+        const text = String(les.body || '').replace(/\[\[IMG:[^\]]*\]\]/g, '').trim();
+        if (text) sections.push({ id: 'T' + (++n), module: mod.title, track: mod.track || '', title: les.title || 'Lesson', text });
+      }
+    }
+  }
+  trainingCache = { at: Date.now(), sections };
+  return sections;
+}
+
+function trainingIndex(sections) {
+  const byModule = new Map();
+  for (const s of sections) {
+    const k = s.module + (s.track ? ` (${s.track})` : '');
+    if (!byModule.has(k)) byModule.set(k, []);
+    byModule.get(k).push(`${s.id} ${s.title}`);
+  }
+  return [...byModule.entries()].map(([k, v]) => `- ${k}: ${v.join('; ')}`).join('\n');
+}
+
+const STOP = new Set(['the', 'and', 'for', 'what', 'how', 'are', 'is', 'our', 'does', 'with', 'can', 'you', 'difference', 'between', 'which', 'when', 'why', 'about', 'should', 'this', 'that', 'from', 'into', 'have', 'use']);
+function runReadTraining(sections, input) {
+  if (!sections.length) return { error: 'The training library could not be loaded right now.' };
+  const MAX = 12000;
+  const picked = [];
+  const ids = Array.isArray(input.section_ids) ? input.section_ids.map(String) : [];
+  for (const id of ids) { const s = sections.find(x => x.id === id); if (s && !picked.includes(s)) picked.push(s); }
+  if (!picked.length && input.query) {
+    const words = String(input.query).toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !STOP.has(w)).map(w => w.replace(/(es|s)$/, ''));
+    const scored = sections.map(s => {
+      const t = s.title.toLowerCase(); const x = s.text.toLowerCase();
+      let score = 0;
+      for (const w of words) { if (t.includes(w)) score += 6; const c = x.split(w).length - 1; score += Math.min(c, 8); }
+      return { s, score };
+    }).filter(r => r.score > 0).sort((a, b) => b.score - a.score);
+    for (const r of scored.slice(0, 4)) picked.push(r.s);
+  }
+  if (!picked.length) return { matches: [], note: 'Nothing in the training library matches. Try other words or pick section ids from the index.' };
+  let used = 0;
+  const out = [];
+  for (const s of picked) {
+    const room = MAX - used; if (room < 400) break;
+    const text = s.text.length > room ? s.text.slice(0, room) + ' … [cut]' : s.text;
+    used += text.length;
+    out.push({ id: s.id, module: s.module, lesson: s.title, text });
+  }
+  return { sections: out };
+}
+
+const READ_TRAINING_TOOL = {
+  name: 'read_training',
+  description: 'Read Steeze\'s own training modules (company story and values, garments and their parts, fabrics, trims, print and decoration methods, techpacks, key accounts and samples, purchasing and inventory). Pass section_ids from the training index in your instructions, or a short query of key words to search. Returns the lesson text.',
+  input_schema: {
+    type: 'object',
+    properties: {
+      section_ids: { type: 'array', items: { type: 'string' }, maxItems: 4, description: 'Ids like T12 from the training index.' },
+      query: { type: 'string', description: 'Key words, e.g. "sublimation polyester cotton" or "raglan sleeve".' },
+    },
+  },
+};
+
 const SHOW_IMAGES_TOOL = {
   name: 'show_images',
   description: 'Show photos from the Sales Resources library (size charts, designs, sizers, payment channels) in the chat, so the person sees the actual image and can tap to enlarge it. First find the rows with query_records on sales_resources, then pass their ids here (at most 6). Only image files are shown.',
@@ -291,6 +377,10 @@ async function runShowImages(user, allowed, input, images) {
 }
 
 async function runTool(user, allowed, name, input, images) {
+  if (name === 'read_training') {
+    const out = runReadTraining(await loadTraining(user.token), input || {});
+    return { text: JSON.stringify(out), isError: !!out.error };
+  }
   if (name === 'find_page') {
     const out = runFindPage(user, input || {});
     return { text: JSON.stringify(out), isError: !!out.error };
@@ -324,7 +414,7 @@ Budget requests: status pending / approved / rejected / spent; agm_approval = 'p
 Logistics deliveries: status pending or delivered.
 Sewing costs: subcon sewing price per piece = subcon_sends.rate_per_garment (subcons.default_rate is the usual rate). In-house sewing cost per piece = sum of inhouse_sew_ops.rate for one job's operations (or sum of payroll_garments.operations prices for the standard garment). For "how much do we usually pay to sew X", match garment names loosely with ilike (e.g. polo), then give the typical (median) and the range for subcon and for in-house separately, with how many batches/jobs it is based on.`;
 
-function systemPrompt(user, allowed) {
+function systemPrompt(user, allowed, training) {
   const tableLines = Object.entries(allowed).map(([t, m]) =>
     `- ${t}${m.ownOnly ? ' (only this person\'s own rows)' : ''}: ${m.about}\n  columns: ${(CATALOG[t] || []).join(', ')}`).join('\n');
   const stable = `You are Eezy, the friendly AI helper inside Steeze OS, Steeze's internal operations system. You help staff find information fast. Eezy is a girl: if anyone asks about you, you use she/her, and your tone is warm, upbeat and helpful.
@@ -337,6 +427,10 @@ How you work:
 - Keep answers short and skimmable: lead with the answer, then a few bullets. Use plain language a busy team member understands. Use ₱ and thousands separators.
 - When listing records, include the number or title people recognise (SO number, project title, client name) and the date that matters.
 - When someone asks for a size chart, design, sizer or other library picture, look it up in sales_resources (match the garment loosely with ilike on title, e.g. "polo") and call show_images so they see the actual photo. Then reply in one or two short lines naming what you're showing. If several match, show up to 6 and say what else exists.
+
+Product and company knowledge (garments, fabrics, trims, print / decoration methods, techpacks, sizing, key accounts, purchasing practice, Steeze's story and values):
+- Answer from Steeze's own training modules: call read_training with the matching section ids from the training index (listed with this person's details), or with key words. Base the answer on what it returns, in your own short words, and name the module it came from (e.g. "from the Print Techniques module").
+- If the training doesn't cover it, say so, then you may add general garment-industry knowledge, clearly marked as general knowledge, not Steeze's standard. Never invent Steeze prices, lead times or minimums; for prices use Sales → Pricing data.
 
 Questions about where things are and how things work:
 - For "where is…", "how do I…", "what's the process for…", "who approves…" questions, answer from the guide below and from this person's own menu (listed after the guide). No database lookup is needed for these.
@@ -356,7 +450,10 @@ ${GUIDE}`;
 ${menuLines}`;
   const perUser = `Today is ${todayManila()} (Manila). You are helping ${user.name} (role: ${roleInfo.label}).
 Tables this person can read:
-${tableLines}`;
+${tableLines}${training && training.length ? `
+
+Training index (read_training section ids):
+${trainingIndex(training)}` : ''}`;
   // Two cache breakpoints: the guide (same for everyone) and the role's menu.
   return [
     { type: 'text', text: stable, cache_control: { type: 'ephemeral' } },
@@ -457,6 +554,9 @@ module.exports = async function handler(req, res) {
     messages = history;
   }
 
+  // Training index for product-knowledge questions (cached ~10 min per instance).
+  let training = [];
+  if (mode === 'chat') { try { training = await loadTraining(token); } catch (e) { console.error('[eezy] training load failed:', e && e.message); } }
   const usage = { input: 0, output: 0, cache_read: 0, lookups: 0 };
   const images = []; // photos Eezy chose to show (from show_images)
   try {
@@ -464,8 +564,8 @@ module.exports = async function handler(req, res) {
       const resp = await client.messages.create({
         model: MODEL,
         max_tokens: 4000,
-        system: systemPrompt(user, allowed),
-        tools: mode === 'chat' ? [...TOOLS, FIND_PAGE_TOOL, ...(allowed.sales_resources ? [SHOW_IMAGES_TOOL] : [])] : undefined,
+        system: systemPrompt(user, allowed, training),
+        tools: mode === 'chat' ? [...TOOLS, FIND_PAGE_TOOL, READ_TRAINING_TOOL, ...(allowed.sales_resources ? [SHOW_IMAGES_TOOL] : [])] : undefined,
         output_config: { effort: mode === 'chat' ? 'medium' : 'low' },
         messages,
       });
@@ -503,4 +603,4 @@ module.exports = async function handler(req, res) {
 };
 
 // Exposed only so the query building can be checked locally with mocks.
-module.exports._internals = { buildQuery, runQuery, runSummary, briefingData, systemPrompt, tablesFor, runFindPage, cleanLinks, menuKeys };
+module.exports._internals = { buildQuery, runQuery, runSummary, briefingData, systemPrompt, tablesFor, runFindPage, cleanLinks, menuKeys, runReadTraining, trainingIndex };
