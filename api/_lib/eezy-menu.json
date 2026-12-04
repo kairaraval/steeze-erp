@@ -1,0 +1,4179 @@
+{
+ "generated_from": "src/app.jsx NAV (scripts/gen-eezy-menu.js)",
+ "roles": {
+  "admin": {
+   "label": "Administrator",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "dashboard",
+       "Dashboard"
+      ],
+      [
+       "ops-command",
+       "Command Center"
+      ],
+      [
+       "rep-home",
+       "My Workbench"
+      ],
+      [
+       "approvals",
+       "For Approval"
+      ],
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ]
+     ]
+    },
+    {
+     "group": "Executive",
+     "items": [
+      [
+       "scorecard",
+       "Management Scorecard"
+      ],
+      [
+       "sales-analyst",
+       "AI Sales Analyst"
+      ],
+      [
+       "toolbox",
+       "Toolbox Meetings"
+      ],
+      [
+       "goals",
+       "Vision & Goals"
+      ],
+      [
+       "sourcing",
+       "Sourcing Trips"
+      ]
+     ]
+    },
+    {
+     "group": "Sales",
+     "items": [
+      [
+       "pipeline",
+       "Sales Pipeline"
+      ],
+      [
+       "sales-tickets",
+       "Sales Tickets"
+      ],
+      [
+       "client-orders",
+       "Client Orders"
+      ],
+      [
+       "techpacks",
+       "Techpacks"
+      ],
+      [
+       "clients",
+       "Clients"
+      ],
+      [
+       "transmittals",
+       "Transmittals"
+      ],
+      [
+       "team",
+       "Sales Team Overview"
+      ],
+      [
+       "marketing-expenses",
+       "Marketing & Internal Expenses"
+      ],
+      [
+       "pricing",
+       "Pricing"
+      ],
+      [
+       "sales-resources",
+       "Resources"
+      ],
+      [
+       "materials-library",
+       "Materials Library"
+      ],
+      [
+       "costing",
+       "Costing Calculator"
+      ],
+      [
+       "pr-request",
+       "Request for Purchasing"
+      ]
+     ]
+    },
+    {
+     "group": "Marketing",
+     "items": [
+      [
+       "marketing",
+       "Marketing"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "prod-manager",
+       "AI Production Manager"
+      ],
+      [
+       "prod",
+       "Production Board"
+      ],
+      [
+       "replacements",
+       "Replacement Requests"
+      ],
+      [
+       "pattern",
+       "Pattern"
+      ],
+      [
+       "cutting",
+       "In House Cutting"
+      ],
+      [
+       "fabric-calc",
+       "Fabric Calculator"
+      ],
+      [
+       "trad-sorting",
+       "Trad Sorting"
+      ],
+      [
+       "subli-sorting",
+       "Subli Sorting"
+      ],
+      [
+       "dtf-pressing",
+       "DTF Pressing"
+      ],
+      [
+       "subli-pressing",
+       "Subli Pressing"
+      ],
+      [
+       "qc",
+       "Quality Control"
+      ],
+      [
+       "graphic",
+       "Graphic Design"
+      ],
+      [
+       "printing",
+       "Printing"
+      ],
+      [
+       "embroidery",
+       "Embroidery"
+      ],
+      [
+       "knitting",
+       "Knitting"
+      ],
+      [
+       "sewing",
+       "Sewing"
+      ],
+      [
+       "inhouse-sewing",
+       "In-House Sewing Payroll"
+      ],
+      [
+       "packing",
+       "Packing"
+      ],
+      [
+       "subcon-sewing",
+       "Subcon Sewing"
+      ],
+      [
+       "subcon-cutting",
+       "Subcon Cutting"
+      ],
+      [
+       "subli-cutting",
+       "Subli Cutting"
+      ]
+     ]
+    },
+    {
+     "group": "Operations",
+     "items": [
+      [
+       "inventory",
+       "Inventory"
+      ]
+     ]
+    },
+    {
+     "group": "Purchasing",
+     "items": [
+      [
+       "pur-home",
+       "Home"
+      ],
+      [
+       "purchasing-auditor",
+       "AI Auditor"
+      ],
+      [
+       "suppliers",
+       "Suppliers"
+      ],
+      [
+       "requests",
+       "Purchase Requests"
+      ],
+      [
+       "queue",
+       "Materials Queue"
+      ],
+      [
+       "orders",
+       "Purchase Orders"
+      ],
+      [
+       "supplier-returns",
+       "Returns to Supplier"
+      ],
+      [
+       "pur-cash-advance",
+       "Cash Advance"
+      ],
+      [
+       "stock-out",
+       "Stock Out"
+      ],
+      [
+       "stock-movements",
+       "Stock Movements"
+      ],
+      [
+       "fabric-calc",
+       "Fabric Calculator"
+      ],
+      [
+       "pur-resources",
+       "Resources"
+      ],
+      [
+       "materials-library",
+       "Materials Library"
+      ]
+     ]
+    },
+    {
+     "group": "Finance",
+     "items": [
+      [
+       "fin-home",
+       "Home"
+      ],
+      [
+       "ai-auditor",
+       "AI Auditor"
+      ],
+      [
+       "cash-position",
+       "Cash Position"
+      ],
+      [
+       "cash-flow",
+       "Cash Flow"
+      ],
+      [
+       "estimates",
+       "Estimates"
+      ],
+      [
+       "sales-orders",
+       "Sales Orders"
+      ],
+      [
+       "invoices",
+       "Invoices"
+      ],
+      [
+       "ledger",
+       "Accounts Receivable"
+      ],
+      [
+       "commissions",
+       "Commissions"
+      ],
+      [
+       "rfps",
+       "Request for Payment"
+      ],
+      [
+       "ap-vouchers",
+       "A/P Vouchers"
+      ],
+      [
+       "vouchers",
+       "Check / Cash Vouchers"
+      ],
+      [
+       "expense-log",
+       "Expense Log"
+      ],
+      [
+       "petty-cash",
+       "Petty Cash"
+      ],
+      [
+       "cash-advances",
+       "Cash Advances"
+      ],
+      [
+       "other-collections",
+       "Other Collections"
+      ],
+      [
+       "supplier-returns",
+       "Returns to Supplier"
+      ],
+      [
+       "pur-cash-advance",
+       "Purchasing DV Advances"
+      ],
+      [
+       "owner-advance",
+       "Owner Advances"
+      ],
+      [
+       "budgets",
+       "Budget Requests"
+      ],
+      [
+       "banks",
+       "Bank Accounts"
+      ],
+      [
+       "checks",
+       "Check Monitoring"
+      ],
+      [
+       "assets",
+       "Asset Register"
+      ],
+      [
+       "journal",
+       "Journal Entries"
+      ],
+      [
+       "general-ledger",
+       "General Ledger"
+      ],
+      [
+       "advances-employees",
+       "Advances to Employees"
+      ],
+      [
+       "fin-reports",
+       "Financial Reports"
+      ],
+      [
+       "bir",
+       "BIR Tax Helpers"
+      ]
+     ]
+    },
+    {
+     "group": "Logistics",
+     "items": [
+      [
+       "logistics",
+       "Daily Schedule"
+      ],
+      [
+       "trip-tickets",
+       "Trip Tickets"
+      ],
+      [
+       "delivery-receipts",
+       "Delivery Receipts"
+      ]
+     ]
+    },
+    {
+     "group": "Payroll",
+     "items": [
+      [
+       "attendance",
+       "Attendance / DTR"
+      ],
+      [
+       "attendance-filings",
+       "Attendance Filings"
+      ],
+      [
+       "pay-setup",
+       "Payroll Setup"
+      ],
+      [
+       "payroll-run",
+       "Payroll Dashboard"
+      ],
+      [
+       "payroll",
+       "Sewing Payroll (old)"
+      ]
+     ]
+    },
+    {
+     "group": "HR",
+     "items": [
+      [
+       "employees",
+       "Employees"
+      ],
+      [
+       "hr-salary",
+       "Salary Report"
+      ],
+      [
+       "hr-orgchart",
+       "Org Chart"
+      ],
+      [
+       "hr-reviews",
+       "Performance Reviews"
+      ],
+      [
+       "hr-relations",
+       "Employee Relations"
+      ],
+      [
+       "hr-engagements",
+       "Employee Engagements"
+      ],
+      [
+       "hr-memos",
+       "Memo Board"
+      ],
+      [
+       "hr-leave",
+       "Leave Tracker"
+      ],
+      [
+       "hr-requests",
+       "Approvals"
+      ],
+      [
+       "hr-loans",
+       "Employee Loans"
+      ],
+      [
+       "gov-loans",
+       "Government Loans"
+      ],
+      [
+       "hr-payments",
+       "Request for Payment"
+      ],
+      [
+       "hr-recruit",
+       "Recruitment"
+      ],
+      [
+       "hr-templates",
+       "Checklist Templates"
+      ]
+     ]
+    },
+    {
+     "group": "Admin Office",
+     "items": [
+      [
+       "admin-home",
+       "Admin Home"
+      ],
+      [
+       "admin-directory",
+       "Directory"
+      ],
+      [
+       "assets",
+       "Asset Register"
+      ],
+      [
+       "admin-office",
+       "Office Inventory"
+      ],
+      [
+       "admin-pr",
+       "Purchase Requests"
+      ],
+      [
+       "admin-rfp",
+       "Request for Payment"
+      ],
+      [
+       "admin-requests",
+       "Admin Requests"
+      ],
+      [
+       "admin-permits",
+       "Permits & Licenses"
+      ],
+      [
+       "admin-maintenance",
+       "Maintenance Log"
+      ]
+     ]
+    },
+    {
+     "group": "Reports",
+     "items": [
+      [
+       "reports",
+       "Reports"
+      ]
+     ]
+    },
+    {
+     "group": "Admin",
+     "items": [
+      [
+       "settings",
+       "Settings"
+      ]
+     ]
+    },
+    {
+     "group": "Learning",
+     "items": [
+      [
+       "training",
+       "Training"
+      ]
+     ]
+    }
+   ]
+  },
+  "agm": {
+   "label": "Assistant General Manager",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "ops-command",
+       "Command Center"
+      ],
+      [
+       "agm-approvals",
+       "For Approval"
+      ],
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ]
+     ]
+    },
+    {
+     "group": "Executive",
+     "items": [
+      [
+       "scorecard",
+       "Management Scorecard"
+      ],
+      [
+       "sales-analyst",
+       "AI Sales Analyst"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ],
+      [
+       "toolbox",
+       "Toolbox Meetings"
+      ],
+      [
+       "goals",
+       "Vision & Goals"
+      ]
+     ]
+    },
+    {
+     "group": "Sales",
+     "items": [
+      [
+       "pipeline",
+       "Sales Pipeline"
+      ],
+      [
+       "sales-tickets",
+       "Sales Tickets"
+      ],
+      [
+       "client-orders",
+       "Client Orders"
+      ],
+      [
+       "techpacks",
+       "Techpacks"
+      ],
+      [
+       "clients",
+       "Clients"
+      ],
+      [
+       "transmittals",
+       "Transmittals"
+      ],
+      [
+       "team",
+       "Sales Team Overview"
+      ],
+      [
+       "pricing",
+       "Pricing"
+      ],
+      [
+       "sales-resources",
+       "Resources"
+      ],
+      [
+       "materials-library",
+       "Materials Library"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "prod-manager",
+       "AI Production Manager"
+      ],
+      [
+       "prod",
+       "Production Board"
+      ],
+      [
+       "replacements",
+       "Replacement Requests"
+      ],
+      [
+       "qc",
+       "Quality Control"
+      ],
+      [
+       "graphic",
+       "Graphic Design"
+      ],
+      [
+       "printing",
+       "Printing"
+      ],
+      [
+       "embroidery",
+       "Embroidery"
+      ],
+      [
+       "knitting",
+       "Knitting"
+      ],
+      [
+       "sewing",
+       "Sewing"
+      ],
+      [
+       "inhouse-sewing",
+       "In-House Sewing Payroll"
+      ],
+      [
+       "packing",
+       "Packing"
+      ],
+      [
+       "pattern",
+       "Pattern"
+      ],
+      [
+       "cutting",
+       "In House Cutting"
+      ],
+      [
+       "trad-sorting",
+       "Trad Sorting"
+      ],
+      [
+       "subli-sorting",
+       "Subli Sorting"
+      ],
+      [
+       "dtf-pressing",
+       "DTF Pressing"
+      ],
+      [
+       "subli-pressing",
+       "Subli Pressing"
+      ],
+      [
+       "fabric-calc",
+       "Fabric Calculator"
+      ],
+      [
+       "subcon-sewing",
+       "Subcon Sewing"
+      ],
+      [
+       "subcon-cutting",
+       "Subcon Cutting"
+      ],
+      [
+       "subli-cutting",
+       "Subli Cutting"
+      ]
+     ]
+    },
+    {
+     "group": "Operations",
+     "items": [
+      [
+       "inventory",
+       "Inventory"
+      ]
+     ]
+    },
+    {
+     "group": "Purchasing",
+     "items": [
+      [
+       "pur-home",
+       "Home"
+      ],
+      [
+       "purchasing-auditor",
+       "AI Auditor"
+      ],
+      [
+       "requests",
+       "Purchase Requests"
+      ],
+      [
+       "queue",
+       "Materials Queue"
+      ],
+      [
+       "orders",
+       "Purchase Orders"
+      ],
+      [
+       "supplier-returns",
+       "Returns to Supplier"
+      ],
+      [
+       "pur-cash-advance",
+       "Cash Advance"
+      ],
+      [
+       "stock-movements",
+       "Stock Movements"
+      ],
+      [
+       "suppliers",
+       "Suppliers"
+      ],
+      [
+       "pur-resources",
+       "Resources"
+      ],
+      [
+       "materials-library",
+       "Materials Library"
+      ]
+     ]
+    },
+    {
+     "group": "Finance (view)",
+     "items": [
+      [
+       "sales-orders",
+       "Sales Orders"
+      ],
+      [
+       "invoices",
+       "Invoices"
+      ],
+      [
+       "ledger",
+       "Accounts Receivable"
+      ],
+      [
+       "commissions",
+       "Commissions"
+      ],
+      [
+       "cash-position",
+       "Cash Position"
+      ],
+      [
+       "cash-flow",
+       "Cash Flow"
+      ],
+      [
+       "fin-reports",
+       "Financial Reports"
+      ],
+      [
+       "budgets",
+       "Budget Requests"
+      ],
+      [
+       "petty-cash",
+       "Petty Cash"
+      ],
+      [
+       "cash-advances",
+       "Cash Advances"
+      ],
+      [
+       "rfps",
+       "Request for Payment"
+      ],
+      [
+       "expense-log",
+       "Expense Log"
+      ]
+     ]
+    },
+    {
+     "group": "HR",
+     "items": [
+      [
+       "hr-home",
+       "HR Dashboard"
+      ],
+      [
+       "employees",
+       "Employees"
+      ],
+      [
+       "hr-salary",
+       "Salary Report"
+      ],
+      [
+       "hr-orgchart",
+       "Org Chart"
+      ],
+      [
+       "hr-reviews",
+       "Performance Reviews"
+      ],
+      [
+       "hr-relations",
+       "Employee Relations"
+      ],
+      [
+       "hr-engagements",
+       "Employee Engagements"
+      ],
+      [
+       "hr-memos",
+       "Memo Board"
+      ],
+      [
+       "hr-leave",
+       "Leave Tracker"
+      ],
+      [
+       "hr-requests",
+       "Approvals"
+      ],
+      [
+       "hr-loans",
+       "Employee Loans"
+      ],
+      [
+       "gov-loans",
+       "Government Loans"
+      ],
+      [
+       "hr-recruit",
+       "Recruitment"
+      ],
+      [
+       "hr-templates",
+       "Checklist Templates"
+      ]
+     ]
+    },
+    {
+     "group": "Logistics",
+     "items": [
+      [
+       "logistics",
+       "Daily Schedule"
+      ],
+      [
+       "trip-tickets",
+       "Trip Tickets"
+      ],
+      [
+       "delivery-receipts",
+       "Delivery Receipts"
+      ]
+     ]
+    },
+    {
+     "group": "Payroll",
+     "items": [
+      [
+       "attendance",
+       "Attendance / DTR"
+      ],
+      [
+       "attendance-filings",
+       "Attendance Filings"
+      ],
+      [
+       "pay-setup",
+       "Payroll Setup"
+      ],
+      [
+       "payroll-run",
+       "Payroll Dashboard"
+      ],
+      [
+       "payroll",
+       "Sewing Payroll (old)"
+      ]
+     ]
+    },
+    {
+     "group": "Admin Office",
+     "items": [
+      [
+       "admin-home",
+       "Admin Home"
+      ],
+      [
+       "admin-directory",
+       "Directory"
+      ],
+      [
+       "assets",
+       "Asset Register"
+      ],
+      [
+       "admin-office",
+       "Office Inventory"
+      ],
+      [
+       "admin-pr",
+       "Purchase Requests"
+      ],
+      [
+       "admin-rfp",
+       "Request for Payment"
+      ],
+      [
+       "admin-requests",
+       "Admin Requests"
+      ],
+      [
+       "admin-permits",
+       "Permits & Licenses"
+      ],
+      [
+       "admin-maintenance",
+       "Maintenance Log"
+      ]
+     ]
+    }
+   ]
+  },
+  "manager": {
+   "label": "Sales Manager",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "rep-home",
+       "Home"
+      ],
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Sales",
+     "items": [
+      [
+       "pipeline",
+       "Sales Pipeline"
+      ],
+      [
+       "sales-tickets",
+       "Sales Tickets"
+      ],
+      [
+       "client-orders",
+       "Client Orders"
+      ],
+      [
+       "techpacks",
+       "Techpacks"
+      ],
+      [
+       "clients",
+       "Clients"
+      ],
+      [
+       "transmittals",
+       "Transmittals"
+      ],
+      [
+       "team",
+       "Sales Team Overview"
+      ],
+      [
+       "marketing-expenses",
+       "Marketing & Internal Expenses"
+      ],
+      [
+       "pricing",
+       "Pricing"
+      ],
+      [
+       "sales-resources",
+       "Resources"
+      ],
+      [
+       "materials-library",
+       "Materials Library"
+      ],
+      [
+       "pr-request",
+       "Request for Purchasing"
+      ]
+     ]
+    },
+    {
+     "group": "Marketing",
+     "items": [
+      [
+       "marketing",
+       "Marketing"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "prod-manager",
+       "AI Production Manager"
+      ],
+      [
+       "prod",
+       "Production Board"
+      ],
+      [
+       "graphic",
+       "Graphic Design"
+      ],
+      [
+       "printing",
+       "Printing"
+      ],
+      [
+       "embroidery",
+       "Embroidery"
+      ],
+      [
+       "knitting",
+       "Knitting"
+      ]
+     ]
+    },
+    {
+     "group": "Finance",
+     "items": [
+      [
+       "sales-orders",
+       "Sales Orders"
+      ],
+      [
+       "invoices",
+       "My Invoices"
+      ],
+      [
+       "commissions",
+       "Commissions"
+      ],
+      [
+       "budgets",
+       "Budget Requests"
+      ]
+     ]
+    },
+    {
+     "group": "Logistics",
+     "items": [
+      [
+       "logistics",
+       "Daily Schedule"
+      ],
+      [
+       "trip-tickets",
+       "Trip Tickets"
+      ],
+      [
+       "delivery-receipts",
+       "Delivery Receipts"
+      ]
+     ]
+    }
+   ]
+  },
+  "sales_representative": {
+   "label": "Sales Representative",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "rep-home",
+       "Home"
+      ],
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Sales",
+     "items": [
+      [
+       "pipeline",
+       "Sales Pipeline"
+      ],
+      [
+       "sales-tickets",
+       "Sales Tickets"
+      ],
+      [
+       "client-orders",
+       "Client Orders"
+      ],
+      [
+       "techpacks",
+       "Techpacks"
+      ],
+      [
+       "clients",
+       "Clients"
+      ],
+      [
+       "transmittals",
+       "Transmittals"
+      ],
+      [
+       "pricing",
+       "Pricing"
+      ],
+      [
+       "sales-resources",
+       "Resources"
+      ],
+      [
+       "materials-library",
+       "Materials Library"
+      ],
+      [
+       "pr-request",
+       "Request for Purchasing"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "prod-manager",
+       "AI Production Manager"
+      ],
+      [
+       "prod",
+       "Production Board"
+      ],
+      [
+       "graphic",
+       "Graphic Design"
+      ],
+      [
+       "printing",
+       "Printing"
+      ],
+      [
+       "embroidery",
+       "Embroidery"
+      ],
+      [
+       "knitting",
+       "Knitting"
+      ]
+     ]
+    },
+    {
+     "group": "Finance",
+     "items": [
+      [
+       "budgets",
+       "Budget Requests"
+      ]
+     ]
+    },
+    {
+     "group": "Logistics",
+     "items": [
+      [
+       "logistics",
+       "Daily Schedule"
+      ],
+      [
+       "trip-tickets",
+       "Trip Tickets"
+      ],
+      [
+       "delivery-receipts",
+       "Delivery Receipts"
+      ]
+     ]
+    }
+   ]
+  },
+  "assistant": {
+   "label": "Sales Assistant",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "rep-home",
+       "Home"
+      ],
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Sales",
+     "items": [
+      [
+       "pipeline",
+       "Sales Pipeline"
+      ],
+      [
+       "sales-tickets",
+       "Sales Tickets"
+      ],
+      [
+       "client-orders",
+       "Client Orders"
+      ],
+      [
+       "techpacks",
+       "Techpacks"
+      ],
+      [
+       "clients",
+       "Clients"
+      ],
+      [
+       "transmittals",
+       "Transmittals"
+      ],
+      [
+       "pricing",
+       "Pricing"
+      ],
+      [
+       "sales-resources",
+       "Resources"
+      ],
+      [
+       "materials-library",
+       "Materials Library"
+      ],
+      [
+       "pr-request",
+       "Request for Purchasing"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "prod-manager",
+       "AI Production Manager"
+      ],
+      [
+       "prod",
+       "Production Board"
+      ],
+      [
+       "graphic",
+       "Graphic Design"
+      ],
+      [
+       "printing",
+       "Printing"
+      ],
+      [
+       "embroidery",
+       "Embroidery"
+      ],
+      [
+       "knitting",
+       "Knitting"
+      ]
+     ]
+    },
+    {
+     "group": "Finance",
+     "items": [
+      [
+       "budgets",
+       "Budget Requests"
+      ]
+     ]
+    },
+    {
+     "group": "Logistics",
+     "items": [
+      [
+       "logistics",
+       "Daily Schedule"
+      ],
+      [
+       "trip-tickets",
+       "Trip Tickets"
+      ],
+      [
+       "delivery-receipts",
+       "Delivery Receipts"
+      ]
+     ]
+    }
+   ]
+  },
+  "production": {
+   "label": "Production Team",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "req-purchasing",
+       "Request for Purchasing"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "prod-manager",
+       "AI Production Manager"
+      ],
+      [
+       "prod",
+       "Production Board"
+      ],
+      [
+       "pattern",
+       "Pattern"
+      ],
+      [
+       "cutting",
+       "In House Cutting"
+      ],
+      [
+       "fabric-calc",
+       "Fabric Calculator"
+      ],
+      [
+       "trad-sorting",
+       "Trad Sorting"
+      ],
+      [
+       "subli-sorting",
+       "Subli Sorting"
+      ],
+      [
+       "dtf-pressing",
+       "DTF Pressing"
+      ],
+      [
+       "subli-pressing",
+       "Subli Pressing"
+      ],
+      [
+       "qc",
+       "Quality Control"
+      ],
+      [
+       "graphic",
+       "Graphic Design"
+      ],
+      [
+       "printing",
+       "Printing"
+      ],
+      [
+       "embroidery",
+       "Embroidery"
+      ],
+      [
+       "knitting",
+       "Knitting"
+      ],
+      [
+       "sewing",
+       "Sewing"
+      ],
+      [
+       "packing",
+       "Packing"
+      ],
+      [
+       "subcon-sewing",
+       "Subcon Sewing"
+      ],
+      [
+       "subcon-cutting",
+       "Subcon Cutting"
+      ],
+      [
+       "subli-cutting",
+       "Subli Cutting"
+      ]
+     ]
+    },
+    {
+     "group": "Finance",
+     "items": [
+      [
+       "budgets",
+       "Budget Requests"
+      ]
+     ]
+    },
+    {
+     "group": "Logistics",
+     "items": [
+      [
+       "logistics",
+       "Daily Schedule"
+      ],
+      [
+       "trip-tickets",
+       "Trip Tickets"
+      ],
+      [
+       "delivery-receipts",
+       "Delivery Receipts"
+      ]
+     ]
+    }
+   ]
+  },
+  "production_supervisor": {
+   "label": "Production Supervisor",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "prod-home",
+       "Home"
+      ],
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "req-purchasing",
+       "Request for Purchasing"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "prod-manager",
+       "AI Production Manager"
+      ],
+      [
+       "prod",
+       "Production Board"
+      ],
+      [
+       "replacements",
+       "Replacement Requests"
+      ],
+      [
+       "pattern",
+       "Pattern"
+      ],
+      [
+       "cutting",
+       "In House Cutting"
+      ],
+      [
+       "fabric-calc",
+       "Fabric Calculator"
+      ],
+      [
+       "trad-sorting",
+       "Trad Sorting"
+      ],
+      [
+       "subli-sorting",
+       "Subli Sorting"
+      ],
+      [
+       "dtf-pressing",
+       "DTF Pressing"
+      ],
+      [
+       "subli-pressing",
+       "Subli Pressing"
+      ],
+      [
+       "qc",
+       "Quality Control"
+      ],
+      [
+       "graphic",
+       "Graphic Design"
+      ],
+      [
+       "printing",
+       "Printing"
+      ],
+      [
+       "embroidery",
+       "Embroidery"
+      ],
+      [
+       "knitting",
+       "Knitting"
+      ],
+      [
+       "sewing",
+       "Sewing"
+      ],
+      [
+       "inhouse-sewing",
+       "In-House Sewing Payroll"
+      ],
+      [
+       "packing",
+       "Packing"
+      ],
+      [
+       "subcon-sewing",
+       "Subcon Sewing"
+      ],
+      [
+       "subcon-cutting",
+       "Subcon Cutting"
+      ],
+      [
+       "subli-cutting",
+       "Subli Cutting"
+      ]
+     ]
+    },
+    {
+     "group": "Sales",
+     "items": [
+      [
+       "techpacks",
+       "Techpacks"
+      ]
+     ]
+    },
+    {
+     "group": "Logistics",
+     "items": [
+      [
+       "logistics",
+       "Daily Schedule"
+      ],
+      [
+       "trip-tickets",
+       "Trip Tickets"
+      ],
+      [
+       "delivery-receipts",
+       "Delivery Receipts"
+      ]
+     ]
+    },
+    {
+     "group": "Payroll",
+     "items": [
+      [
+       "payroll",
+       "Sewing Payroll (old)"
+      ]
+     ]
+    },
+    {
+     "group": "Finance",
+     "items": [
+      [
+       "budgets",
+       "Budget Requests"
+      ]
+     ]
+    }
+   ]
+  },
+  "production_assistant": {
+   "label": "Production Assistant",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "req-purchasing",
+       "Request for Purchasing"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "prod-manager",
+       "AI Production Manager"
+      ],
+      [
+       "prod",
+       "Production Board"
+      ],
+      [
+       "replacements",
+       "Replacement Requests"
+      ],
+      [
+       "pattern",
+       "Pattern"
+      ],
+      [
+       "cutting",
+       "In House Cutting"
+      ],
+      [
+       "fabric-calc",
+       "Fabric Calculator"
+      ],
+      [
+       "qc",
+       "Quality Control"
+      ],
+      [
+       "graphic",
+       "Graphic Design"
+      ],
+      [
+       "printing",
+       "Printing"
+      ],
+      [
+       "embroidery",
+       "Embroidery"
+      ],
+      [
+       "knitting",
+       "Knitting"
+      ],
+      [
+       "sewing",
+       "Sewing"
+      ],
+      [
+       "packing",
+       "Packing"
+      ],
+      [
+       "subcon-sewing",
+       "Subcon Sewing"
+      ],
+      [
+       "subcon-cutting",
+       "Subcon Cutting"
+      ],
+      [
+       "subli-cutting",
+       "Subli Cutting"
+      ]
+     ]
+    }
+   ]
+  },
+  "pattern_maker": {
+   "label": "Pattern Maker",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "req-purchasing",
+       "Request for Purchasing"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Pattern",
+     "items": [
+      [
+       "pattern",
+       "Pattern"
+      ],
+      [
+       "fabric-calc",
+       "Fabric Calculator"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "prod",
+       "Production Board"
+      ]
+     ]
+    }
+   ]
+  },
+  "cutting_dept": {
+   "label": "Cutting Department",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "req-purchasing",
+       "Request for Purchasing"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Cutting",
+     "items": [
+      [
+       "cutting",
+       "In House Cutting"
+      ],
+      [
+       "fabric-calc",
+       "Fabric Calculator"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "prod",
+       "Production Board"
+      ]
+     ]
+    }
+   ]
+  },
+  "trad_sorting_head": {
+   "label": "Trad Sorting Head",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "req-purchasing",
+       "Request for Purchasing"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "trad-sorting",
+       "Trad Sorting"
+      ],
+      [
+       "prod",
+       "Production Board (view)"
+      ]
+     ]
+    }
+   ]
+  },
+  "subli_sorting_head": {
+   "label": "Subli Sorting Head",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "req-purchasing",
+       "Request for Purchasing"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "subli-sorting",
+       "Subli Sorting"
+      ],
+      [
+       "prod",
+       "Production Board (view)"
+      ]
+     ]
+    }
+   ]
+  },
+  "dtf_pressing_head": {
+   "label": "DTF Pressing Head",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "req-purchasing",
+       "Request for Purchasing"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "dtf-pressing",
+       "DTF Pressing"
+      ],
+      [
+       "prod",
+       "Production Board (view)"
+      ]
+     ]
+    }
+   ]
+  },
+  "subli_pressing_head": {
+   "label": "Subli Pressing Head",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "req-purchasing",
+       "Request for Purchasing"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "subli-pressing",
+       "Subli Pressing"
+      ],
+      [
+       "subli-cutting",
+       "Subli Cutting"
+      ],
+      [
+       "prod",
+       "Production Board (view)"
+      ]
+     ]
+    }
+   ]
+  },
+  "packing_head": {
+   "label": "Packing Head",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "req-purchasing",
+       "Request for Purchasing"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "packing",
+       "Packing"
+      ],
+      [
+       "prod",
+       "Production Board (view)"
+      ]
+     ]
+    }
+   ]
+  },
+  "qc": {
+   "label": "Quality Control",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "req-purchasing",
+       "Request for Purchasing"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Quality Control",
+     "items": [
+      [
+       "qc",
+       "QC List"
+      ],
+      [
+       "techpacks",
+       "Techpacks"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "prod",
+       "Production Board"
+      ]
+     ]
+    }
+   ]
+  },
+  "qc_leader": {
+   "label": "QC Team Leader",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "req-purchasing",
+       "Request for Purchasing"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Quality Control",
+     "items": [
+      [
+       "qc",
+       "QC List"
+      ],
+      [
+       "techpacks",
+       "Techpacks"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "prod",
+       "Production Board"
+      ]
+     ]
+    }
+   ]
+  },
+  "qc_personnel": {
+   "label": "QC Personnel",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "req-purchasing",
+       "Request for Purchasing"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Quality Control",
+     "items": [
+      [
+       "qc",
+       "QC List"
+      ],
+      [
+       "techpacks",
+       "Techpacks"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "prod",
+       "Production Board"
+      ]
+     ]
+    }
+   ]
+  },
+  "inventory_personnel": {
+   "label": "Inventory Personnel",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "req-purchasing",
+       "Request for Purchasing"
+      ]
+     ]
+    },
+    {
+     "group": "Operations",
+     "items": [
+      [
+       "inventory",
+       "Inventory"
+      ]
+     ]
+    }
+   ]
+  },
+  "graphic": {
+   "label": "Graphic Design",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "req-purchasing",
+       "Request for Purchasing"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "prod",
+       "Production Board"
+      ],
+      [
+       "graphic",
+       "Graphic Design"
+      ],
+      [
+       "printing",
+       "Printing"
+      ],
+      [
+       "embroidery",
+       "Embroidery"
+      ],
+      [
+       "knitting",
+       "Knitting"
+      ]
+     ]
+    },
+    {
+     "group": "Finance",
+     "items": [
+      [
+       "budgets",
+       "Budget Requests"
+      ]
+     ]
+    }
+   ]
+  },
+  "printing": {
+   "label": "Printing Team",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "req-purchasing",
+       "Request for Purchasing"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "prod",
+       "Production Board"
+      ],
+      [
+       "graphic",
+       "Graphic Design"
+      ],
+      [
+       "printing",
+       "Printing"
+      ],
+      [
+       "embroidery",
+       "Embroidery"
+      ],
+      [
+       "knitting",
+       "Knitting"
+      ]
+     ]
+    },
+    {
+     "group": "Finance",
+     "items": [
+      [
+       "budgets",
+       "Budget Requests"
+      ]
+     ]
+    }
+   ]
+  },
+  "purchasing": {
+   "label": "Purchasing Team",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Operations",
+     "items": [
+      [
+       "inventory",
+       "Inventory"
+      ]
+     ]
+    },
+    {
+     "group": "Purchasing",
+     "items": [
+      [
+       "pur-home",
+       "Home"
+      ],
+      [
+       "purchasing-auditor",
+       "AI Auditor"
+      ],
+      [
+       "suppliers",
+       "Suppliers"
+      ],
+      [
+       "requests",
+       "Purchase Requests"
+      ],
+      [
+       "queue",
+       "Materials Queue"
+      ],
+      [
+       "orders",
+       "Purchase Orders"
+      ],
+      [
+       "supplier-returns",
+       "Returns to Supplier"
+      ],
+      [
+       "pur-cash-advance",
+       "Cash Advance"
+      ],
+      [
+       "stock-out",
+       "Stock Out"
+      ],
+      [
+       "stock-movements",
+       "Stock Movements"
+      ],
+      [
+       "fabric-calc",
+       "Fabric Calculator"
+      ],
+      [
+       "pur-resources",
+       "Resources"
+      ],
+      [
+       "materials-library",
+       "Materials Library"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "prod",
+       "Production Board"
+      ]
+     ]
+    },
+    {
+     "group": "Finance",
+     "items": [
+      [
+       "rfps",
+       "Request for Payment"
+      ],
+      [
+       "budgets",
+       "Budget Requests"
+      ]
+     ]
+    },
+    {
+     "group": "Logistics",
+     "items": [
+      [
+       "logistics",
+       "Daily Schedule"
+      ],
+      [
+       "trip-tickets",
+       "Trip Tickets"
+      ],
+      [
+       "delivery-receipts",
+       "Delivery Receipts"
+      ]
+     ]
+    }
+   ]
+  },
+  "purchasing_admin": {
+   "label": "Purchasing Admin",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Operations",
+     "items": [
+      [
+       "inventory",
+       "Inventory"
+      ]
+     ]
+    },
+    {
+     "group": "Purchasing",
+     "items": [
+      [
+       "pur-home",
+       "Home"
+      ],
+      [
+       "purchasing-auditor",
+       "AI Auditor"
+      ],
+      [
+       "suppliers",
+       "Suppliers"
+      ],
+      [
+       "requests",
+       "Purchase Requests"
+      ],
+      [
+       "queue",
+       "Materials Queue"
+      ],
+      [
+       "orders",
+       "Purchase Orders"
+      ],
+      [
+       "supplier-returns",
+       "Returns to Supplier"
+      ],
+      [
+       "pur-cash-advance",
+       "Cash Advance"
+      ],
+      [
+       "stock-out",
+       "Stock Out"
+      ],
+      [
+       "stock-movements",
+       "Stock Movements"
+      ],
+      [
+       "fabric-calc",
+       "Fabric Calculator"
+      ],
+      [
+       "pur-resources",
+       "Resources"
+      ],
+      [
+       "materials-library",
+       "Materials Library"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "prod",
+       "Production Board"
+      ],
+      [
+       "subcon-sewing",
+       "Subcon Sewing"
+      ],
+      [
+       "subcon-cutting",
+       "Subcon Cutting"
+      ],
+      [
+       "subli-cutting",
+       "Subli Cutting"
+      ]
+     ]
+    },
+    {
+     "group": "Finance",
+     "items": [
+      [
+       "rfps",
+       "Request for Payment"
+      ],
+      [
+       "budgets",
+       "Budget Requests"
+      ]
+     ]
+    },
+    {
+     "group": "Logistics",
+     "items": [
+      [
+       "logistics",
+       "Daily Schedule"
+      ],
+      [
+       "trip-tickets",
+       "Trip Tickets"
+      ],
+      [
+       "delivery-receipts",
+       "Delivery Receipts"
+      ]
+     ]
+    }
+   ]
+  },
+  "purchasing_personnel": {
+   "label": "Purchasing Personnel",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Operations",
+     "items": [
+      [
+       "inventory",
+       "Inventory"
+      ]
+     ]
+    },
+    {
+     "group": "Purchasing",
+     "items": [
+      [
+       "pur-home",
+       "Home"
+      ],
+      [
+       "purchasing-auditor",
+       "AI Auditor"
+      ],
+      [
+       "suppliers",
+       "Suppliers"
+      ],
+      [
+       "requests",
+       "Purchase Requests"
+      ],
+      [
+       "queue",
+       "Materials Queue"
+      ],
+      [
+       "orders",
+       "Purchase Orders"
+      ],
+      [
+       "supplier-returns",
+       "Returns to Supplier"
+      ],
+      [
+       "pur-cash-advance",
+       "Cash Advance"
+      ],
+      [
+       "stock-out",
+       "Stock Out"
+      ],
+      [
+       "stock-movements",
+       "Stock Movements"
+      ],
+      [
+       "fabric-calc",
+       "Fabric Calculator"
+      ],
+      [
+       "pur-resources",
+       "Resources"
+      ],
+      [
+       "materials-library",
+       "Materials Library"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "prod",
+       "Production Board"
+      ]
+     ]
+    },
+    {
+     "group": "Finance",
+     "items": [
+      [
+       "rfps",
+       "Request for Payment"
+      ],
+      [
+       "budgets",
+       "Budget Requests"
+      ]
+     ]
+    },
+    {
+     "group": "Logistics",
+     "items": [
+      [
+       "logistics",
+       "Daily Schedule"
+      ],
+      [
+       "trip-tickets",
+       "Trip Tickets"
+      ],
+      [
+       "delivery-receipts",
+       "Delivery Receipts"
+      ]
+     ]
+    }
+   ]
+  },
+  "accounting": {
+   "label": "Accounting Supervisor",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Finance",
+     "items": [
+      [
+       "fin-home",
+       "Home"
+      ],
+      [
+       "ai-auditor",
+       "AI Auditor"
+      ],
+      [
+       "cash-position",
+       "Cash Position"
+      ],
+      [
+       "cash-flow",
+       "Cash Flow"
+      ],
+      [
+       "estimates",
+       "Estimates"
+      ],
+      [
+       "sales-orders",
+       "Sales Orders"
+      ],
+      [
+       "invoices",
+       "Invoices"
+      ],
+      [
+       "ledger",
+       "Accounts Receivable"
+      ],
+      [
+       "commissions",
+       "Commissions"
+      ],
+      [
+       "rfps",
+       "Request for Payment"
+      ],
+      [
+       "ap-vouchers",
+       "A/P Vouchers"
+      ],
+      [
+       "vouchers",
+       "Check / Cash Vouchers"
+      ],
+      [
+       "expense-log",
+       "Expense Log"
+      ],
+      [
+       "petty-cash",
+       "Petty Cash"
+      ],
+      [
+       "cash-advances",
+       "Cash Advances"
+      ],
+      [
+       "other-collections",
+       "Other Collections"
+      ],
+      [
+       "supplier-returns",
+       "Returns to Supplier"
+      ],
+      [
+       "pur-cash-advance",
+       "Purchasing DV Advances"
+      ],
+      [
+       "owner-advance",
+       "Owner Advances"
+      ],
+      [
+       "budgets",
+       "Budget Requests"
+      ],
+      [
+       "banks",
+       "Bank Accounts"
+      ],
+      [
+       "checks",
+       "Check Monitoring"
+      ],
+      [
+       "assets",
+       "Asset Register"
+      ],
+      [
+       "journal",
+       "Journal Entries"
+      ],
+      [
+       "general-ledger",
+       "General Ledger"
+      ],
+      [
+       "advances-employees",
+       "Advances to Employees"
+      ],
+      [
+       "fin-reports",
+       "Financial Reports"
+      ],
+      [
+       "bir",
+       "BIR Tax Helpers"
+      ]
+     ]
+    },
+    {
+     "group": "Payees",
+     "items": [
+      [
+       "suppliers",
+       "Expense Payees"
+      ]
+     ]
+    },
+    {
+     "group": "Sales",
+     "items": [
+      [
+       "pipeline",
+       "Sales Pipeline"
+      ],
+      [
+       "techpacks",
+       "Techpacks"
+      ],
+      [
+       "clients",
+       "Clients"
+      ],
+      [
+       "transmittals",
+       "Transmittals"
+      ],
+      [
+       "team",
+       "Sales Team Overview"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "prod",
+       "Production Board"
+      ],
+      [
+       "pattern",
+       "Pattern"
+      ],
+      [
+       "cutting",
+       "In House Cutting"
+      ],
+      [
+       "subcon-sewing",
+       "Subcon Sewing"
+      ],
+      [
+       "subcon-cutting",
+       "Subcon Cutting"
+      ],
+      [
+       "subli-cutting",
+       "Subli Cutting"
+      ]
+     ]
+    },
+    {
+     "group": "Logistics",
+     "items": [
+      [
+       "logistics",
+       "Daily Schedule"
+      ],
+      [
+       "trip-tickets",
+       "Trip Tickets"
+      ],
+      [
+       "delivery-receipts",
+       "Delivery Receipts"
+      ]
+     ]
+    },
+    {
+     "group": "Payroll",
+     "items": [
+      [
+       "attendance",
+       "Attendance / DTR"
+      ],
+      [
+       "pay-setup",
+       "Payroll Setup"
+      ],
+      [
+       "payroll-run",
+       "Payroll Dashboard"
+      ],
+      [
+       "payroll",
+       "Sewing Payroll"
+      ],
+      [
+       "hr-loans",
+       "Employee Loans"
+      ],
+      [
+       "gov-loans",
+       "Government Loans"
+      ]
+     ]
+    }
+   ]
+  },
+  "accounting_officer": {
+   "label": "Accounting Officer",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Finance",
+     "items": [
+      [
+       "fin-home",
+       "Home"
+      ],
+      [
+       "ai-auditor",
+       "AI Auditor"
+      ],
+      [
+       "cash-position",
+       "Cash Position"
+      ],
+      [
+       "cash-flow",
+       "Cash Flow"
+      ],
+      [
+       "estimates",
+       "Estimates"
+      ],
+      [
+       "sales-orders",
+       "Sales Orders"
+      ],
+      [
+       "invoices",
+       "Invoices"
+      ],
+      [
+       "ledger",
+       "Accounts Receivable"
+      ],
+      [
+       "commissions",
+       "Commissions"
+      ],
+      [
+       "rfps",
+       "Request for Payment"
+      ],
+      [
+       "ap-vouchers",
+       "A/P Vouchers"
+      ],
+      [
+       "vouchers",
+       "Check / Cash Vouchers"
+      ],
+      [
+       "expense-log",
+       "Expense Log"
+      ],
+      [
+       "petty-cash",
+       "Petty Cash"
+      ],
+      [
+       "cash-advances",
+       "Cash Advances"
+      ],
+      [
+       "other-collections",
+       "Other Collections"
+      ],
+      [
+       "supplier-returns",
+       "Returns to Supplier"
+      ],
+      [
+       "pur-cash-advance",
+       "Purchasing DV Advances"
+      ],
+      [
+       "owner-advance",
+       "Owner Advances"
+      ],
+      [
+       "budgets",
+       "Budget Requests"
+      ],
+      [
+       "banks",
+       "Bank Accounts"
+      ],
+      [
+       "checks",
+       "Check Monitoring"
+      ],
+      [
+       "assets",
+       "Asset Register"
+      ],
+      [
+       "journal",
+       "Journal Entries"
+      ],
+      [
+       "general-ledger",
+       "General Ledger"
+      ],
+      [
+       "advances-employees",
+       "Advances to Employees"
+      ],
+      [
+       "fin-reports",
+       "Financial Reports"
+      ],
+      [
+       "bir",
+       "BIR Tax Helpers"
+      ]
+     ]
+    },
+    {
+     "group": "Payees",
+     "items": [
+      [
+       "suppliers",
+       "Expense Payees"
+      ]
+     ]
+    },
+    {
+     "group": "Sales",
+     "items": [
+      [
+       "pipeline",
+       "Sales Pipeline"
+      ],
+      [
+       "techpacks",
+       "Techpacks"
+      ],
+      [
+       "clients",
+       "Clients"
+      ],
+      [
+       "transmittals",
+       "Transmittals"
+      ],
+      [
+       "team",
+       "Sales Team Overview"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "prod",
+       "Production Board"
+      ],
+      [
+       "pattern",
+       "Pattern"
+      ],
+      [
+       "cutting",
+       "In House Cutting"
+      ],
+      [
+       "subcon-sewing",
+       "Subcon Sewing"
+      ],
+      [
+       "subcon-cutting",
+       "Subcon Cutting"
+      ],
+      [
+       "subli-cutting",
+       "Subli Cutting"
+      ]
+     ]
+    },
+    {
+     "group": "Logistics",
+     "items": [
+      [
+       "logistics",
+       "Daily Schedule"
+      ],
+      [
+       "trip-tickets",
+       "Trip Tickets"
+      ],
+      [
+       "delivery-receipts",
+       "Delivery Receipts"
+      ]
+     ]
+    },
+    {
+     "group": "Payroll",
+     "items": [
+      [
+       "attendance",
+       "Attendance / DTR"
+      ],
+      [
+       "pay-setup",
+       "Payroll Setup"
+      ],
+      [
+       "payroll-run",
+       "Payroll Dashboard"
+      ],
+      [
+       "payroll",
+       "Sewing Payroll"
+      ],
+      [
+       "hr-loans",
+       "Employee Loans"
+      ],
+      [
+       "gov-loans",
+       "Government Loans"
+      ]
+     ]
+    }
+   ]
+  },
+  "sewing_lead": {
+   "label": "Sewing Line Lead",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "req-purchasing",
+       "Request for Purchasing"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "prod",
+       "Production Board"
+      ],
+      [
+       "sewing",
+       "Sewing"
+      ],
+      [
+       "inhouse-sewing",
+       "In-House Sewing Payroll"
+      ],
+      [
+       "subcon-sewing",
+       "Subcon Sewing"
+      ]
+     ]
+    },
+    {
+     "group": "Payroll",
+     "items": [
+      [
+       "payroll",
+       "Sewing Payroll (old)"
+      ]
+     ]
+    },
+    {
+     "group": "Finance",
+     "items": [
+      [
+       "budgets",
+       "Budget Requests"
+      ]
+     ]
+    }
+   ]
+  },
+  "knit_embro_lead": {
+   "label": "Knit / Embro Team Lead",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "req-purchasing",
+       "Request for Purchasing"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "Production",
+     "items": [
+      [
+       "sampling",
+       "Sampling Board"
+      ],
+      [
+       "prod",
+       "Production Board"
+      ],
+      [
+       "graphic",
+       "Graphic Design"
+      ],
+      [
+       "printing",
+       "Printing"
+      ],
+      [
+       "embroidery",
+       "Embroidery"
+      ],
+      [
+       "knitting",
+       "Knitting"
+      ]
+     ]
+    },
+    {
+     "group": "Finance",
+     "items": [
+      [
+       "budgets",
+       "Budget Requests"
+      ]
+     ]
+    }
+   ]
+  },
+  "hr": {
+   "label": "HR Department",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "hr-home",
+       "HR Dashboard"
+      ],
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "req-purchasing",
+       "Request for Purchasing"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    },
+    {
+     "group": "HR",
+     "items": [
+      [
+       "employees",
+       "Employees"
+      ],
+      [
+       "hr-salary",
+       "Salary Report"
+      ],
+      [
+       "hr-orgchart",
+       "Org Chart"
+      ],
+      [
+       "hr-reviews",
+       "Performance Reviews"
+      ],
+      [
+       "hr-relations",
+       "Employee Relations"
+      ],
+      [
+       "hr-engagements",
+       "Employee Engagements"
+      ],
+      [
+       "hr-memos",
+       "Memo Board"
+      ],
+      [
+       "hr-leave",
+       "Leave Tracker"
+      ],
+      [
+       "hr-requests",
+       "Approvals"
+      ],
+      [
+       "hr-loans",
+       "Employee Loans"
+      ],
+      [
+       "gov-loans",
+       "Government Loans"
+      ],
+      [
+       "hr-payments",
+       "Request for Payment"
+      ],
+      [
+       "hr-recruit",
+       "Recruitment"
+      ],
+      [
+       "hr-templates",
+       "Checklist Templates"
+      ]
+     ]
+    },
+    {
+     "group": "Payroll",
+     "items": [
+      [
+       "attendance",
+       "Attendance / DTR"
+      ],
+      [
+       "attendance-filings",
+       "Attendance Filings"
+      ],
+      [
+       "pay-setup",
+       "Payroll Setup"
+      ],
+      [
+       "payroll-run",
+       "Payroll Dashboard"
+      ],
+      [
+       "payroll",
+       "Sewing Payroll"
+      ]
+     ]
+    },
+    {
+     "group": "Logistics",
+     "items": [
+      [
+       "trip-tickets",
+       "Trip Tickets"
+      ]
+     ]
+    },
+    {
+     "group": "Finance",
+     "items": [
+      [
+       "rfps",
+       "Request for Payment"
+      ],
+      [
+       "budgets",
+       "Budget Requests"
+      ]
+     ]
+    },
+    {
+     "group": "Admin Office",
+     "items": [
+      [
+       "admin-home",
+       "Admin Home"
+      ],
+      [
+       "admin-directory",
+       "Directory"
+      ],
+      [
+       "assets",
+       "Asset Register"
+      ],
+      [
+       "admin-office",
+       "Office Inventory"
+      ],
+      [
+       "admin-pr",
+       "Purchase Requests"
+      ],
+      [
+       "admin-rfp",
+       "Request for Payment"
+      ],
+      [
+       "admin-requests",
+       "Admin Requests"
+      ],
+      [
+       "admin-permits",
+       "Permits & Licenses"
+      ],
+      [
+       "admin-maintenance",
+       "Maintenance Log"
+      ]
+     ]
+    }
+   ]
+  },
+  "hr_admin": {
+   "label": "HR Admin (Admin Office)",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "admin-home",
+       "Admin Home"
+      ],
+      [
+       "hr-home",
+       "HR Dashboard"
+      ],
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "req-purchasing",
+       "Request for Purchasing"
+      ]
+     ]
+    },
+    {
+     "group": "Admin Office",
+     "items": [
+      [
+       "admin-home",
+       "Admin Home"
+      ],
+      [
+       "admin-directory",
+       "Directory"
+      ],
+      [
+       "assets",
+       "Asset Register"
+      ],
+      [
+       "admin-office",
+       "Office Inventory"
+      ],
+      [
+       "admin-pr",
+       "Purchase Requests"
+      ],
+      [
+       "admin-rfp",
+       "Request for Payment"
+      ],
+      [
+       "admin-requests",
+       "Admin Requests"
+      ],
+      [
+       "admin-permits",
+       "Permits & Licenses"
+      ],
+      [
+       "admin-maintenance",
+       "Maintenance Log"
+      ]
+     ]
+    },
+    {
+     "group": "HR",
+     "items": [
+      [
+       "employees",
+       "Employees"
+      ],
+      [
+       "hr-salary",
+       "Salary Report"
+      ],
+      [
+       "hr-orgchart",
+       "Org Chart"
+      ],
+      [
+       "hr-reviews",
+       "Performance Reviews"
+      ],
+      [
+       "hr-relations",
+       "Employee Relations"
+      ],
+      [
+       "hr-engagements",
+       "Employee Engagements"
+      ],
+      [
+       "hr-memos",
+       "Memo Board"
+      ],
+      [
+       "hr-leave",
+       "Leave Tracker"
+      ],
+      [
+       "hr-requests",
+       "Approvals"
+      ],
+      [
+       "hr-loans",
+       "Employee Loans"
+      ],
+      [
+       "gov-loans",
+       "Government Loans"
+      ],
+      [
+       "hr-payments",
+       "Request for Payment"
+      ],
+      [
+       "hr-recruit",
+       "Recruitment"
+      ],
+      [
+       "hr-templates",
+       "Checklist Templates"
+      ]
+     ]
+    },
+    {
+     "group": "Payroll",
+     "items": [
+      [
+       "attendance",
+       "Attendance / DTR"
+      ],
+      [
+       "attendance-filings",
+       "Attendance Filings"
+      ],
+      [
+       "pay-setup",
+       "Payroll Setup"
+      ],
+      [
+       "payroll-run",
+       "Payroll Dashboard"
+      ],
+      [
+       "payroll",
+       "Sewing Payroll"
+      ]
+     ]
+    },
+    {
+     "group": "Finance",
+     "items": [
+      [
+       "rfps",
+       "Request for Payment"
+      ],
+      [
+       "budgets",
+       "Budget Requests"
+      ]
+     ]
+    }
+   ]
+  },
+  "logistics": {
+   "label": "Logistics Team",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "logistics",
+       "Daily Schedule"
+      ],
+      [
+       "trip-tickets",
+       "Trip Tickets"
+      ],
+      [
+       "req-purchasing",
+       "Request for Purchasing"
+      ],
+      [
+       "checkin",
+       "Daily Check-in"
+      ]
+     ]
+    }
+   ]
+  },
+  "video_editor": {
+   "label": "Video Editor",
+   "menu": [
+    {
+     "group": "",
+     "items": [
+      [
+       "inbox",
+       "Inbox"
+      ],
+      [
+       "chat",
+       "Chat"
+      ],
+      [
+       "profile",
+       "My Profile"
+      ],
+      [
+       "req-purchasing",
+       "Request for Purchasing"
+      ]
+     ]
+    },
+    {
+     "group": "Marketing",
+     "items": [
+      [
+       "marketing",
+       "Marketing"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "pages": {
+  "dashboard": "Dashboard",
+  "ops-command": "Command Center",
+  "rep-home": "My Workbench",
+  "approvals": "For Approval",
+  "inbox": "Inbox",
+  "chat": "Chat",
+  "profile": "My Profile",
+  "scorecard": "Management Scorecard",
+  "sales-analyst": "AI Sales Analyst",
+  "toolbox": "Toolbox Meetings",
+  "goals": "Vision & Goals",
+  "sourcing": "Sourcing Trips",
+  "pipeline": "Sales Pipeline",
+  "sales-tickets": "Sales Tickets",
+  "client-orders": "Client Orders",
+  "techpacks": "Techpacks",
+  "clients": "Clients",
+  "transmittals": "Transmittals",
+  "team": "Sales Team Overview",
+  "marketing-expenses": "Marketing & Internal Expenses",
+  "pricing": "Pricing",
+  "sales-resources": "Resources",
+  "materials-library": "Materials Library",
+  "costing": "Costing Calculator",
+  "pr-request": "Request for Purchasing",
+  "marketing": "Marketing",
+  "sampling": "Sampling Board",
+  "prod-manager": "AI Production Manager",
+  "prod": "Production Board",
+  "replacements": "Replacement Requests",
+  "pattern": "Pattern",
+  "cutting": "In House Cutting",
+  "fabric-calc": "Fabric Calculator",
+  "trad-sorting": "Trad Sorting",
+  "subli-sorting": "Subli Sorting",
+  "dtf-pressing": "DTF Pressing",
+  "subli-pressing": "Subli Pressing",
+  "qc": "Quality Control",
+  "graphic": "Graphic Design",
+  "printing": "Printing",
+  "embroidery": "Embroidery",
+  "knitting": "Knitting",
+  "sewing": "Sewing",
+  "inhouse-sewing": "In-House Sewing Payroll",
+  "packing": "Packing",
+  "subcon-sewing": "Subcon Sewing",
+  "subcon-cutting": "Subcon Cutting",
+  "subli-cutting": "Subli Cutting",
+  "inventory": "Inventory",
+  "pur-home": "Home",
+  "purchasing-auditor": "AI Auditor",
+  "suppliers": "Suppliers",
+  "requests": "Purchase Requests",
+  "queue": "Materials Queue",
+  "orders": "Purchase Orders",
+  "supplier-returns": "Returns to Supplier",
+  "pur-cash-advance": "Cash Advance",
+  "stock-out": "Stock Out",
+  "stock-movements": "Stock Movements",
+  "pur-resources": "Resources",
+  "fin-home": "Home",
+  "ai-auditor": "AI Auditor",
+  "cash-position": "Cash Position",
+  "cash-flow": "Cash Flow",
+  "estimates": "Estimates",
+  "sales-orders": "Sales Orders",
+  "invoices": "Invoices",
+  "ledger": "Accounts Receivable",
+  "commissions": "Commissions",
+  "rfps": "Request for Payment",
+  "ap-vouchers": "A/P Vouchers",
+  "vouchers": "Check / Cash Vouchers",
+  "expense-log": "Expense Log",
+  "petty-cash": "Petty Cash",
+  "cash-advances": "Cash Advances",
+  "other-collections": "Other Collections",
+  "owner-advance": "Owner Advances",
+  "budgets": "Budget Requests",
+  "banks": "Bank Accounts",
+  "checks": "Check Monitoring",
+  "assets": "Asset Register",
+  "journal": "Journal Entries",
+  "general-ledger": "General Ledger",
+  "advances-employees": "Advances to Employees",
+  "fin-reports": "Financial Reports",
+  "bir": "BIR Tax Helpers",
+  "logistics": "Daily Schedule",
+  "trip-tickets": "Trip Tickets",
+  "delivery-receipts": "Delivery Receipts",
+  "attendance": "Attendance / DTR",
+  "attendance-filings": "Attendance Filings",
+  "pay-setup": "Payroll Setup",
+  "payroll-run": "Payroll Dashboard",
+  "payroll": "Sewing Payroll (old)",
+  "employees": "Employees",
+  "hr-salary": "Salary Report",
+  "hr-orgchart": "Org Chart",
+  "hr-reviews": "Performance Reviews",
+  "hr-relations": "Employee Relations",
+  "hr-engagements": "Employee Engagements",
+  "hr-memos": "Memo Board",
+  "hr-leave": "Leave Tracker",
+  "hr-requests": "Approvals",
+  "hr-loans": "Employee Loans",
+  "gov-loans": "Government Loans",
+  "hr-payments": "Request for Payment",
+  "hr-recruit": "Recruitment",
+  "hr-templates": "Checklist Templates",
+  "admin-home": "Admin Home",
+  "admin-directory": "Directory",
+  "admin-office": "Office Inventory",
+  "admin-pr": "Purchase Requests",
+  "admin-rfp": "Request for Payment",
+  "admin-requests": "Admin Requests",
+  "admin-permits": "Permits & Licenses",
+  "admin-maintenance": "Maintenance Log",
+  "reports": "Reports",
+  "settings": "Settings",
+  "training": "Training",
+  "agm-approvals": "For Approval",
+  "checkin": "Daily Check-in",
+  "hr-home": "HR Dashboard",
+  "req-purchasing": "Request for Purchasing",
+  "prod-home": "Home"
+ }
+}

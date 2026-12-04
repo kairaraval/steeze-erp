@@ -23,6 +23,24 @@ anything.
   files, signatures and commission settings are left out.
 - Model: `claude-haiku-5-5` (override with the `EEZY_MODEL` env var).
 
+## How Eezy knows the app (Build 1084)
+
+- **Menus:** `api/_lib/eezy-menu.json` lists the sidebar menu of every role. It is
+  generated from the `NAV` code in `src/app.jsx` by `node scripts/gen-eezy-menu.js`,
+  which also runs on every `npm run build`, so it follows menu changes by itself.
+  Commit the regenerated file when the menu changes.
+- **Processes:** `api/_lib/eezy-guide.md` is a plain-language guide to how Steeze OS
+  works (where pages are, sales → SO → delivery → invoice, PR → PO → receive → RFP →
+  paid, budget requests and liquidation, petty cash, HR filings, who approves what).
+  **Update it when a process changes**, in the same PR as the change.
+- Each question sends the guide plus the person's own menu (both prompt-cached), so
+  "where is…" and "how do I…" questions need no database lookup.
+- `find_page` tool: searches all roles' menus, so Eezy can say which team uses a
+  page the person doesn't have.
+- Page links: Eezy writes `[Budget Requests](go:budgets)`; the chat panel shows it
+  as a button that opens the page. The server drops links to pages outside the
+  person's menu, and the panel only shows buttons for pages in their menu.
+
 ## Settings (Vercel → Project → Settings → Environment Variables)
 
 | Name | Value |
