@@ -32,7 +32,11 @@ const CATALOG = require('./_lib/eezy-catalog.json');
 // Sidebar menu per role, generated from src/app.jsx by scripts/gen-eezy-menu.js
 // (runs on every build), and the hand-written guide to how Steeze OS works.
 const MENU = require('./_lib/eezy-menu.json');
-const GUIDE = require('fs').readFileSync(require('path').join(__dirname, '_lib', 'eezy-guide.md'), 'utf8');
+// If the guide file is ever missing from the deployed function, Eezy still
+// works (data questions only) instead of failing to start.
+let GUIDE = '';
+try { GUIDE = require('fs').readFileSync(require('path').join(__dirname, '_lib', 'eezy-guide.md'), 'utf8'); }
+catch (e) { console.error('[eezy] guide not loaded:', e && e.message); }
 
 const SUPABASE_URL = 'https://hibcadppdeeizlzlttjg.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_SGio3QfYUy5Rk42hKzjYmA_VHrD4zjM';
