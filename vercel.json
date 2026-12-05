@@ -3,6 +3,12 @@
   "buildCommand": "npm run build",
   "outputDirectory": ".",
   "framework": null,
+  "rewrites": [
+    {
+      "source": "/iclock/:path*",
+      "destination": "https://hibcadppdeeizlzlttjg.supabase.co/functions/v1/biometric-ingest/iclock/:path*"
+    }
+  ],
   "headers": [
     {
       "source": "/sw.js",
