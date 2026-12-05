@@ -43,6 +43,35 @@
     .input { width:100%; border:1px solid #cbd5e1; border-radius:0.5rem; padding:0.5rem 0.75rem; font-size:0.875rem; }
   </style>
   <link rel="stylesheet" href="/styles.css" />
+  <link rel="preload" as="image" href="/brand/steeze-bolt-white.png" />
+  <link rel="preload" as="image" href="/brand/steeze-word-white.png" />
+  <style>
+    /* ───── SPLASH (#steeze-splash in index.html + <SteezeSplash> in app.jsx) ─────
+       Real Steeze logo: the bolt and the wordmark are two layers on the same
+       canvas, so the bolt can strike in on its own. */
+    .ss{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      background:radial-gradient(120% 90% at 50% 38%,#2F5289 0%,#23375A 45%,#141F33 100%);color:#fff;
+      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;overflow:hidden;padding:24px;text-align:center}
+    .ss-logo{position:relative;width:min(230px,60vw);aspect-ratio:720/266}
+    .ss-logo img{position:absolute;inset:0;width:100%;height:100%}
+    .ss-bolt{animation:ssBolt .7s cubic-bezier(.2,.9,.3,1.2) both, ssGlow 2.4s ease-in-out 1s infinite}
+    .ss-word{animation:ssWord .7s ease-out .25s both}
+    .ss-os{margin-top:14px;font-size:11px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:rgba(255,255,255,.6);animation:ssFade .6s ease-out .5s both}
+    .ss-bar{position:relative;width:150px;height:3px;margin-top:30px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden;animation:ssFade .6s ease-out .6s both}
+    .ss-bar span{position:absolute;top:0;bottom:0;width:40%;border-radius:3px;background:linear-gradient(90deg,transparent,#fff,transparent);animation:ssSweep 1.3s ease-in-out infinite}
+    .ss-msg{margin-top:14px;font-size:13px;color:rgba(255,255,255,.72);animation:ssFade .6s ease-out .7s both}
+    .ss-extra{margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:340px;font-size:12px;line-height:1.5;color:rgba(255,255,255,.75)}
+    .ss-btn{background:#fff;color:#23375A;border:0;border-radius:999px;padding:10px 22px;font-weight:800;font-size:13px;cursor:pointer}
+    .ss-link{background:none;border:0;color:rgba(255,255,255,.6);font-size:11px;text-decoration:underline;cursor:pointer}
+    .ss-err{color:#fecaca}
+    .ss-foot{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.35)}
+    @keyframes ssBolt{0%{opacity:0;transform:translate(-14px,-18px) scale(.9)}60%{opacity:1}100%{opacity:1;transform:none}}
+    @keyframes ssWord{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+    @keyframes ssFade{from{opacity:0}to{opacity:1}}
+    @keyframes ssGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(147,197,253,0))}50%{filter:drop-shadow(0 0 10px rgba(147,197,253,.75))}}
+    @keyframes ssSweep{from{left:-40%}to{left:100%}}
+    @media (prefers-reduced-motion:reduce){.ss *{animation:none!important}}
+  </style>
   <!-- defer = download in parallel but don't block the page from rendering the
        splash; they still execute in order BEFORE the deferred /app.js, so React
        / ReactDOM / Supabase / confetti globals are ready when the app runs.
@@ -206,18 +235,16 @@
        Pure HTML/CSS — zero JS dependency, so it renders during the
        Babel pause. ────────────────────────────────────────────────── -->
   <div id="root">
-    <div id="steeze-splash" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e293b 0%,#1e3a8a 100%);color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;z-index:1;">
-      <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">
-        <svg width="46" height="46" viewBox="0 0 1350 2050" style="filter:drop-shadow(0 4px 12px rgba(0,0,0,.4));">
-          <path d="M 1228 1 L 1213 27 L 1219 17 Z M 824 832 L 124 2046 L 1338 949 L 1336 871 Z" fill="#fbbf24"></path>
-        </svg>
-        <div style="font-size:30px;font-weight:800;letter-spacing:-0.02em;">Steeze OS</div>
+    <div id="steeze-splash" class="ss">
+      <div class="ss-logo" role="img" aria-label="Steeze">
+        <img class="ss-word" src="/brand/steeze-word-white.png" alt="" />
+        <img class="ss-bolt" src="/brand/steeze-bolt-white.png" alt="" />
       </div>
-      <div style="font-size:13px;opacity:0.7;margin-bottom:22px;">Loading your workspace…</div>
-      <div style="width:42px;height:42px;border:3px solid rgba(255,255,255,.18);border-top-color:#fbbf24;border-radius:50%;animation:steezeSpin 0.8s linear infinite;"></div>
-      <div style="position:absolute;bottom:24px;font-size:10px;opacity:0.4;letter-spacing:0.08em;text-transform:uppercase;">Steeze Corporation</div>
+      <div class="ss-os">Steeze OS</div>
+      <div class="ss-bar"><span></span></div>
+      <div class="ss-msg">Loading your workspace…</div>
+      <div class="ss-foot">Steeze Corporation</div>
     </div>
-    <style>@keyframes steezeSpin{to{transform:rotate(360deg);}}</style>
   </div>
 
 
@@ -247,10 +274,11 @@
       if(have()){ load('/app.js'); return; }
       // Still missing after fallbacks — almost always no internet. Friendly retry.
       var s=document.getElementById('steeze-splash');
-      if(s){ s.innerHTML = '<div style="text-align:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#fff;padding:24px;">'
-        + '<div style="font-size:20px;font-weight:800;margin-bottom:10px;">Could not reach the internet</div>'
-        + '<div style="font-size:13px;opacity:.75;max-width:340px;margin:0 auto 18px;line-height:1.5;">Steeze OS needs a connection to start up. Check your Wi-Fi or data, then reload.</div>'
-        + '<button onclick="location.reload()" style="background:#fbbf24;color:#1e293b;border:0;border-radius:10px;padding:10px 22px;font-weight:700;font-size:14px;cursor:pointer;">Reload</button></div>'; }
+      if(s){ s.innerHTML = '<div class="ss-logo" role="img" aria-label="Steeze"><img src="/brand/steeze-logo-white.png" alt="" /></div>'
+        + '<div style="font-size:19px;font-weight:800;margin-top:28px;">Could not reach the internet</div>'
+        + '<div class="ss-extra">Steeze OS needs a connection to start up. Check your Wi-Fi or data, then reload.'
+        + '<button class="ss-btn" onclick="location.reload()">Reload</button></div>'
+        + '<div class="ss-foot">Steeze Corporation</div>'; }
     }
     boot();
   })();

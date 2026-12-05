@@ -11,7 +11,7 @@
 // The OneSignalSDKWorker.js file must be uploaded to the web root.
 try { importScripts('/OneSignalSDKWorker.js'); } catch(e) { console.error('OneSignal SW import failed:', e); }
 
-const CACHE_NAME = 'steeze-os-v940';
+const CACHE_NAME = 'steeze-os-v941';
 
 // Allow the page to ask us to activate a freshly installed version immediately
 // (paired with controllerchange + reload in index.html for auto-update).
@@ -29,6 +29,9 @@ const APP_SHELL = [
   '/icon-maskable.png',
   '/apple-touch-icon.png',
   '/favicon.svg',
+  '/brand/steeze-logo-white.png',
+  '/brand/steeze-bolt-white.png',
+  '/brand/steeze-word-white.png',
 ];
 
 self.addEventListener('install', (event) => {
