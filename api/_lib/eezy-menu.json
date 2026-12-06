@@ -258,6 +258,10 @@
        "Purchase Orders"
       ],
       [
+       "import-shipments",
+       "China Imports"
+      ],
+      [
        "supplier-returns",
        "Returns to Supplier"
       ],
@@ -795,6 +799,10 @@
       [
        "orders",
        "Purchase Orders"
+      ],
+      [
+       "import-shipments",
+       "China Imports"
       ],
       [
        "supplier-returns",
@@ -2602,6 +2610,10 @@
        "Purchase Orders"
       ],
       [
+       "import-shipments",
+       "China Imports"
+      ],
+      [
        "supplier-returns",
        "Returns to Supplier"
       ],
@@ -2735,6 +2747,10 @@
       [
        "orders",
        "Purchase Orders"
+      ],
+      [
+       "import-shipments",
+       "China Imports"
       ],
       [
        "supplier-returns",
@@ -2882,6 +2898,10 @@
       [
        "orders",
        "Purchase Orders"
+      ],
+      [
+       "import-shipments",
+       "China Imports"
       ],
       [
        "supplier-returns",
@@ -4086,6 +4106,7 @@
   "requests": "Purchase Requests",
   "queue": "Materials Queue",
   "orders": "Purchase Orders",
+  "import-shipments": "China Imports",
   "supplier-returns": "Returns to Supplier",
   "pur-cash-advance": "Cash Advance",
   "stock-out": "Stock Out",
