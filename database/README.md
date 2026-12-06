@@ -2,7 +2,7 @@
 
 This folder is a written record of how the live Supabase database is built.
 It was copied from the live database on **30 Nov 2026** (after Build 1047).
-Updated afterwards for the database fixes in `migrations/20261130_*.sql`, `migrations/20261201_*.sql` `migrations/20261202_*.sql`, `migrations/20261203_*.sql` and `migrations/20261205_*.sql` (that last one is appended at the end of `schema.sql`).
+Updated afterwards for the database fixes in `migrations/20261130_*.sql`, `migrations/20261201_*.sql` `migrations/20261202_*.sql`, `migrations/20261203_*.sql`, `migrations/20261205_*.sql` and `migrations/20261206_*.sql` (the 20261205 one is appended at the end of `schema.sql`).
 
 Nothing in this folder runs by itself. The app does not read it, Vercel does not
 use it, and it does not change the live database. It is a reference so that
