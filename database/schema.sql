@@ -8288,22 +8288,18 @@ create policy staff_only_lockout on public.sales_commissions
   using (( SELECT is_staff() AS is_staff))
   with check (( SELECT is_staff() AS is_staff));
 
-create policy smm_read on public.sales_manager_monthly
+create policy smm_admin_read on public.sales_manager_monthly
   as permissive
   for select
   to authenticated
-  using (( SELECT is_staff() AS is_staff));
+  using (( SELECT is_admin() AS is_admin));
 
-create policy smm_write on public.sales_manager_monthly
+create policy smm_admin_write on public.sales_manager_monthly
   as permissive
   for all
   to authenticated
-  using ((EXISTS ( SELECT 1
-   FROM profiles p
-  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'agm'::text]))))))
-  with check ((EXISTS ( SELECT 1
-   FROM profiles p
-  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = ANY (ARRAY['admin'::text, 'agm'::text]))))));
+  using (( SELECT is_admin() AS is_admin))
+  with check (( SELECT is_admin() AS is_admin));
 
 create policy soa_read_authed on public.sales_order_activity
   as permissive
