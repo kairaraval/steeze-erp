@@ -1,5 +1,5 @@
 -- Marketing Studio, Phase 1 — scripts, reel format, Drive reels, edit queue, approval.
--- NOT APPLIED YET. Run only after kaira approves (Supabase → SQL Editor).
+-- Applied to the live database 2026-12-09 after kaira approved.
 -- Undo: 20261209_marketing_studio_phase1_UNDO_only_if_needed.sql
 --
 -- 1. New columns on marketing_content (all optional, existing posts unchanged):

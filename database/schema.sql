@@ -9363,3 +9363,56 @@ create policy staff_only_lockout on public.import_shipments
 revoke all on public.import_shipments from anon;
 grant select, insert, update, delete on public.import_shipments to authenticated;
 
+
+-- ===== migrations/20261209_marketing_studio_phase1.sql (applied 2026-12-09, approved by kaira) =====
+
+alter table public.marketing_content
+  add column if not exists format text,
+  add column if not exists script text,
+  add column if not exists drive_url text,
+  add column if not exists editor_id uuid references public.profiles(id) on delete set null,
+  add column if not exists approved_by uuid references public.profiles(id) on delete set null,
+  add column if not exists approved_at timestamp with time zone;
+
+alter table public.marketing_content
+  drop constraint if exists marketing_content_format_check;
+alter table public.marketing_content
+  add constraint marketing_content_format_check
+  check (format is null or format in ('reel','carousel','story','post'));
+
+create index if not exists idx_marketing_content_editor on public.marketing_content (editor_id);
+
+drop policy if exists mkt_content_write on public.marketing_content;
+create policy mkt_content_write on public.marketing_content
+  as permissive for all to authenticated
+  using ((select public.is_admin()) or (select public.is_manager())
+         or exists (select 1 from public.profiles where id = (select auth.uid()) and role = 'video_editor'))
+  with check ((select public.is_admin()) or (select public.is_manager())
+         or exists (select 1 from public.profiles where id = (select auth.uid()) and role = 'video_editor'));
+
+create or replace function public.marketing_content_guard_approval()
+returns trigger
+language plpgsql
+security definer
+set search_path to 'public'
+as $$
+begin
+  -- Giving an approval needs an admin. Clearing one is allowed for anyone who
+  -- can edit the post (the app clears it when a new cut replaces the approved reel).
+  if new.approved_by is not null and (
+       tg_op = 'INSERT'
+       or new.approved_by is distinct from old.approved_by
+       or new.approved_at is distinct from old.approved_at) then
+    if not public.is_admin() then
+      raise exception 'Only an admin can approve marketing content';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists marketing_content_guard_approval on public.marketing_content;
+create trigger marketing_content_guard_approval
+  before insert or update on public.marketing_content
+  for each row execute function public.marketing_content_guard_approval();
+
