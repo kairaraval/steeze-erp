@@ -80,3 +80,9 @@ Use this to answer "where is…", "how do I…", "what happens after…" and "wh
 
 ## Team Chat
 - Chat (top of the menu): channels and direct messages. You can @mention people, reply, edit your own messages, forward a message or file to another channel, and see a channel's photos and files.
+
+## Marketing: from idea to posted
+- Marketing → Content Planner. Each post is a card: Idea → Drafting → Filming → Editing → Ready → Scheduled → Posted. A post has a format (Reel, Carousel, Story, Post), a channel, a script and shot list, an editor, and a caption.
+- The Video Editor (Dan) pastes the Google Drive link of the edited reel into the post; it plays inside the post. Videos stay in Google Drive, never uploaded to Steeze OS.
+- Only admins approve a cut ("Approve this cut"); approving a piece in Filming/Editing moves it to Ready. A new Drive link clears the approval.
+- "Edit queue" shows pieces being filmed or edited and cuts waiting for approval.
