@@ -7064,6 +7064,26 @@ create policy hr_leaves_agm_all on public.hr_leaves
   using (( SELECT is_agm() AS is_agm))
   with check (( SELECT is_agm() AS is_agm));
 
+create policy hr_leaves_approver_update on public.hr_leaves
+  as permissive
+  for update
+  to authenticated
+  using (is_approver_of(employee_id))
+  with check (is_approver_of(employee_id));
+
+create policy hr_leaves_own_insert on public.hr_leaves
+  as permissive
+  for insert
+  to authenticated
+  with check (((employee_id IN ( SELECT my_employee_ids() AS my_employee_ids)) AND (COALESCE(status, 'pending'::text) = 'pending'::text)));
+
+create policy hr_leaves_own_pending on public.hr_leaves
+  as permissive
+  for update
+  to authenticated
+  using (((employee_id IN ( SELECT my_employee_ids() AS my_employee_ids)) AND (COALESCE(status, 'pending'::text) = 'pending'::text)))
+  with check (((employee_id IN ( SELECT my_employee_ids() AS my_employee_ids)) AND (COALESCE(status, 'pending'::text) = 'pending'::text)));
+
 create policy hr_leaves_read on public.hr_leaves
   as permissive
   for select
