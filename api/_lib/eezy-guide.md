@@ -24,7 +24,7 @@ Use this to answer "where is…", "how do I…", "what happens after…" and "wh
 - When a job enters a department's step, a card is created on that department's board (Graphic Design, Printing, Embroidery, Knitting, Sewing, Packing, Pattern, Cutting, sorting and pressing boards) (automatic).
 - "Materials ready" on the board means enough was actually received on the POs for that job; "Received short" means the PO bought or received less than needed.
 - Samples run on Production → Sampling Board (endorsed → for pattern → material request → on going → QC → for delivery → delivered).
-- Subcon Sewing / Subcon Cutting: send batches to subcontractors and run their weekly payroll. In-House Sewing Payroll: piece-rate pay for in-house sewers. These payrolls create a Request for Payment (automatic).
+- Subcon Sewing / Subcon Cutting: send batches to subcontractors and run their weekly payroll. In-House Sewing Payroll: piece-rate pay for in-house sewers. These payrolls create a Request for Payment (automatic). In Subcon Sewing → 💰 Payroll, rejects or other deductions are added with ➖ Adjust on a project's line (amount + a required reason); they lower that project's and the run's total, and the reason prints on the payroll sheet (which can be printed per subcon).
 - Quality Control: QC reports and rejects. Replacement Requests: re-making rejected or wrong pieces.
 
 ## Purchasing: request → order → receive → pay
