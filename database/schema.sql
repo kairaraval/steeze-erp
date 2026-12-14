@@ -3430,7 +3430,10 @@ create table public.subcons (
   bank_name text,
   bank_account_name text,
   bank_account_number text,
-  weekly_capacity numeric
+  weekly_capacity numeric,
+  bank_changed_at timestamp with time zone,
+  bank_changed_by uuid,
+  bank_prev jsonb
 );
 
 create table public.subli_cut_assignments (
@@ -9436,3 +9439,36 @@ create trigger marketing_content_guard_approval
   before insert or update on public.marketing_content
   for each row execute function public.marketing_content_guard_approval();
 
+-- 2026-12-14 subcon bank change tracking (migrations/20261214_subcon_bank_change_tracking.sql)
+alter table only public.subcons add constraint subcons_bank_changed_by_fkey FOREIGN KEY (bank_changed_by) REFERENCES profiles(id) ON DELETE SET NULL;
+
+create or replace function public.subcons_track_bank_change()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if (coalesce(new.bank_name,'') is distinct from coalesce(old.bank_name,'')
+      or coalesce(new.bank_account_name,'') is distinct from coalesce(old.bank_account_name,'')
+      or coalesce(new.bank_account_number,'') is distinct from coalesce(old.bank_account_number,''))
+     and (coalesce(old.bank_name,'') <> '' or coalesce(old.bank_account_name,'') <> '' or coalesce(old.bank_account_number,'') <> '')
+  then
+    new.bank_changed_at := now();
+    new.bank_changed_by := auth.uid();
+    new.bank_prev := jsonb_build_object(
+      'bank_name', old.bank_name,
+      'bank_account_name', old.bank_account_name,
+      'bank_account_number', old.bank_account_number);
+  else
+    -- the app can't fake or clear the stamp
+    new.bank_changed_at := old.bank_changed_at;
+    new.bank_changed_by := old.bank_changed_by;
+    new.bank_prev := old.bank_prev;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists trg_subcons_track_bank_change on public.subcons;
+create trigger trg_subcons_track_bank_change
+  before update on public.subcons
+  for each row execute function public.subcons_track_bank_change();
