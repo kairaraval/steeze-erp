@@ -130,6 +130,9 @@
       /* Strip Tailwind's py-6 from the print wrapper — that 1.5rem top/bottom
          padding was spilling onto a blank second PDF page. */
       .tp-print { margin:0 !important; padding:0 !important; max-width:none !important; }
+      /* Phone previews shrink the paper page to fit (FitDocToScreen) — print it full size. */
+      .doc-fit-inner { transform:none !important; margin:0 !important; }
+      .doc-fit-outer { height:auto !important; overflow:visible !important; }
       /* Make the printed page match the on-screen preview exactly.
          Letter landscape (11in × 8.5in) minus the 0.4in @page margin on each
          side leaves a printable area of 10.2in × 7.7in — same usable size as
