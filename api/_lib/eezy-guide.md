@@ -28,7 +28,7 @@ Use this to answer "where is…", "how do I…", "what happens after…" and "wh
 - Quality Control: QC reports and rejects. Replacement Requests: re-making rejected or wrong pieces.
 
 ## Purchasing: request → order → receive → pay
-1. Where requests come from: Closed Won deals and samples (automatic), Sales (Sales → Request for Purchasing), and other departments ("Request for Purchasing" at the top of their menu).
+1. Where requests come from: Closed Won deals and samples (automatic), Sales (Sales → Request for Purchasing), and other departments, including Finance/Accounting ("Request for Purchasing" at the top of their menu; these land as Department Requests and go Admin Office → AGM → Admin → Purchasing).
 2. Department requests are checked first by the Admin Office (Admin Office → Purchase Requests), then the AGM (For Approval), then Admin, and only then reach Purchasing.
 3. Purchasing → Purchase Requests: Purchasing (Minda) reviews each request ("To Review - Samples" / "To Review - Production"), checks stock, sets quantities, prices and a supplier for every line, then approves. If stock already covers it, she uses Fulfil from stock instead of buying.
 4. Purchasing → Materials Queue: approved lines grouped by supplier. Purchasing Admin / personnel (Chelle) create one draft PO per supplier.

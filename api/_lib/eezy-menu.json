@@ -3001,6 +3001,10 @@
        "My Profile"
       ],
       [
+       "req-purchasing",
+       "Request for Purchasing"
+      ],
+      [
        "checkin",
        "Daily Check-in"
       ]
@@ -3251,6 +3255,10 @@
       [
        "profile",
        "My Profile"
+      ],
+      [
+       "req-purchasing",
+       "Request for Purchasing"
       ],
       [
        "checkin",
