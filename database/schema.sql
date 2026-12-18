@@ -1018,7 +1018,8 @@ create table public.estimates (
   created_at timestamp with time zone default now() not null,
   updated_at timestamp with time zone default now() not null,
   purpose text default 'production'::text not null,
-  vat_inclusive boolean default false
+  vat_inclusive boolean default false,
+  terms jsonb
 );
 
 create table public.eval_reviews (
